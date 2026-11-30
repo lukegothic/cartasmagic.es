@@ -267,12 +267,20 @@ test('the no-send summary counts the Actions, discards and Watch list entries', 
 // "cartas magic vender" and "vender cartas magic" are one search for the engines. When the
 // variant converts, the title already works and rewriting it for the other word order only
 // risks the query that pays.
+const otraPaginaVender = {
+  dominio: VENDER,
+  ruta: '/como-vender-cartas-magic',
+  fichero: 'apps/vender/lib/metadatos.js',
+  numeroLinea: 90,
+  keywords: ['cartas magic vender']
+};
+
 const indiceConVariante = (paginaDeCartasMagic) => ({
   porKeyword: new Map([
     ['vender cartas magic', [paginaVender]],
-    ['cartas magic', [paginaDeCartasMagic]]
+    ['cartas magic vender', [paginaDeCartasMagic]]
   ]),
-  paginas: [paginaHub, paginaVender]
+  paginas: [paginaHub, paginaVender, otraPaginaVender]
 });
 
 const titulosDeAcciones = (acciones) => acciones.map(({ titulo }) => titulo);
@@ -293,7 +301,7 @@ test('a CTR Candidate is discarded when its Query variant on the same page has n
 
 test('a Query variant on a different page does not discard the CTR Candidate', () => {
   const { acciones, descartes } = decide({
-    indice: indiceConVariante(paginaHub),
+    indice: indiceConVariante(otraPaginaVender),
     consultas: [fila(VENDER, 'cartas magic vender', 268, 5, 0), fila(VENDER, 'vender cartas magic', 1000, 6, 87)]
   });
 

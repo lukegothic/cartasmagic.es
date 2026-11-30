@@ -84,6 +84,51 @@ test('la accion de reclamar apunta a una pagina del dominio que toca', () => {
   assert.equal(accion.donde[0].numeroLinea, 75);
 });
 
+// La pagina a la que se manda reclamar es la que ya habla del tema, no la primera del
+// dominio. Antes era siempre la portada del hub, hablara de lo que hablara la consulta.
+const portadaHub = {
+  dominio: HUB,
+  ruta: '/',
+  fichero: 'apps/hub/lib/metadatos.js',
+  numeroLinea: 55,
+  keywords: ['valor cartas magic', 'tasar cartas magic']
+};
+const articuloFalsas = {
+  dominio: HUB,
+  ruta: '/blog/cartas-magic-falsas-como-detectarlas',
+  fichero: 'apps/hub/content/cartas-magic-falsas-como-detectarlas.md',
+  numeroLinea: 5,
+  keywords: ['cartas magic falsas', 'como detectar cartas magic falsas']
+};
+const indiceConTemas = { porKeyword: new Map(), paginas: [portadaHub, articuloFalsas, paginaVender] };
+
+const huerfanaHub = (consulta) => ({
+  ...vacio,
+  sinDuenno: [{ consulta, impresiones: 60, clics: 0, mejor: { dominio: HUB, posicion: 8 }, deberia: HUB }]
+});
+
+test('reclamar apunta a la pagina que comparte palabras con la consulta', () => {
+  const [accion] = derivar(huerfanaHub('como saber si una carta magic es falsa'), indiceConTemas);
+
+  assert.deepEqual(accion.donde, [{ fichero: articuloFalsas.fichero, numeroLinea: 5 }]);
+  assert.doesNotMatch(accion.porque, /ninguna comparte/);
+});
+
+test('si ninguna pagina comparte palabras, reclamar cae en la primera y lo dice', () => {
+  const [accion] = derivar(huerfanaHub('peso carta magic'), indiceConTemas);
+
+  assert.deepEqual(accion.donde, [{ fichero: portadaHub.fichero, numeroLinea: 55 }]);
+  assert.match(accion.porque, /ninguna comparte/);
+});
+
+test('el Cooldown de reclamar mira la pagina elegida, no la primera del dominio', () => {
+  const enCooldown = (paginas) => paginas.some(({ ruta }) => ruta === articuloFalsas.ruta);
+  const { acciones, descartes } = derivarAcciones(huerfanaHub('como saber si una carta magic es falsa'), indiceConTemas, [], null, enCooldown);
+
+  assert.equal(acciones.length, 0);
+  assert.equal(descartes[0].motivo, 'TARGET_IN_COOLDOWN');
+});
+
 test('el orden es el de demanda, sea cual sea el tipo', () => {
   const hallazgos = {
     ...vacio,

@@ -30,13 +30,44 @@ const intencion = (consulta) => {
   return 'otra';
 };
 
+// Palabras que no cambian la busqueda: "valor de cartas magic" es "valor cartas magic".
+const SIN_PESO = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'y', 'en', 'para', 'por']);
+
+// Lo justo para que "precios" case con "precio" y "colecciones" con "coleccion".
+const singular = (palabra) => {
+  if (palabra.length <= 3) return palabra;
+  if (/[^aeiou]es$/.test(palabra)) return palabra.slice(0, -2);
+  return palabra.endsWith('s') ? palabra.slice(0, -1) : palabra;
+};
+
+const terminos = (texto) => [
+  ...new Set(texto.split(' ').filter((p) => p && !SIN_PESO.has(p)).map(singular))
+];
+
+const claveVariante = (texto) => terminos(texto).sort().join(' ');
+
+// Quien declara la consulta, literal o como variante: otro orden, plural o un "de" de mas
+// son la misma busqueda. Comparar el texto exacto dio por huerfana "cartas magic precios"
+// con "precio cartas magic" declarada en un articulo, y mando reclamarla en otra pagina.
+const declaradaPor = (consulta, porKeyword) => {
+  const exactas = porKeyword?.get(consulta);
+  if (exactas?.length) return exactas;
+
+  const clave = claveVariante(consulta);
+  return [
+    ...new Set(
+      [...(porKeyword ?? [])].filter(([keyword]) => claveVariante(keyword) === clave).flatMap(([, paginas]) => paginas)
+    )
+  ];
+};
+
 // Lo que una pagina declara pesa mas que el patron de palabras. "valoracion cartas
 // magic" no lleva verbo de venta ni posesivo, pero es de vender porque su pagina la
 // reclama, y el reparto la lista ahi. Sin esta precedencia el informe avisaria de una
 // canibalizacion que no existe cada vez que se leyeran los datos.
 const dominioQueTocaria = (consulta, porKeyword) => {
-  const declarada = porKeyword?.get(consulta);
-  if (declarada?.length) {
+  const declarada = declaradaPor(consulta, porKeyword);
+  if (declarada.length) {
     const dominios = new Set(declarada.map(({ dominio }) => dominio));
     if (dominios.size === 1) return [...dominios][0];
   }
@@ -66,11 +97,11 @@ const agrupar = (filas) => {
   return porConsulta;
 };
 
-// Una consulta la "reclama" una pagina si su meta keywords la lleva literal, o si la
-// keyword declarada esta contenida en la consulta larga.
+// Una consulta la "reclama" una pagina si su meta keywords la lleva, literal o como
+// variante, o si la keyword declarada esta contenida en la consulta larga.
 const paginasQueLaReclaman = (consulta, porKeyword) => {
-  const exactas = porKeyword.get(consulta) || [];
-  if (exactas.length) return exactas;
+  const declarantes = declaradaPor(consulta, porKeyword);
+  if (declarantes.length) return declarantes;
 
   const parciales = [];
   for (const [keyword, paginas] of porKeyword) {
@@ -182,6 +213,8 @@ module.exports = {
   keywordsMuertas,
   intencion,
   dominioQueTocaria,
+  declaradaPor,
+  terminos,
   MINIMO_IMPRESIONES,
   POSICION_CTR,
   HUB,

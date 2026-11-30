@@ -1,4 +1,5 @@
 const { numero, decimal } = require('./formato');
+const { declaradaPor, terminos } = require('./analisis');
 
 // Cuantas de cada tipo entran en el informe. Mas abajo el volumen ya no distingue una
 // senal de una casualidad, y una lista larga no se lee.
@@ -41,7 +42,7 @@ const declaradaDondeToca = (duenno, deberia) =>
   duenno.length > 0 && duenno.every(({ dominio }) => dominio === deberia);
 
 const moverDeDominio = ({ consulta, impresiones, apariciones, actual, deberia }, porKeyword) => {
-  const duenno = porKeyword.get(consulta) || [];
+  const duenno = declaradaPor(consulta, porKeyword);
   const yaEstaBien = declaradaDondeToca(duenno, deberia);
 
   return {
@@ -84,8 +85,25 @@ const resolverCompetencia = ({ consulta, impresiones, apariciones, deberia }, po
   firma: `canibal:${consulta}`
 });
 
-const reclamar = ({ consulta, impresiones, clics, apariciones, mejor, deberia }, paginas) => {
-  const destino = paginas.filter(({ dominio }) => dominio === deberia);
+// Palabras que salen en casi todas las keywords y no dicen de que va una pagina.
+const GENERICAS = new Set(['carta', 'magic', 'mtg', 'the', 'gathering', 'si', 'es', 'que', 'mi', 'mis']);
+
+const temaDe = (texto) => terminos(texto).filter((p) => !GENERICAS.has(p));
+
+// La pagina que reclama es la del dominio cuyas keywords comparten mas palabras con la
+// consulta. Antes era la primera del dominio, que en el hub es siempre la portada, hablara
+// de lo que hablara la consulta.
+const destinoDeReclamo = ({ consulta, deberia }, paginas) => {
+  const tema = temaDe(consulta);
+  const compartidas = ({ keywords = [] }) => new Set(keywords.flatMap(temaDe).filter((p) => tema.includes(p))).size;
+  const candidatas = paginas.filter(({ dominio }) => dominio === deberia);
+  const pagina = candidatas.reduce((a, b) => (compartidas(b) > compartidas(a) ? b : a), candidatas[0]);
+  return { pagina, porTema: Boolean(pagina) && compartidas(pagina) > 0 };
+};
+
+const reclamar = (hallazgo, paginas) => {
+  const { consulta, impresiones, clics, apariciones, mejor, deberia } = hallazgo;
+  const { pagina, porTema } = destinoDeReclamo(hallazgo, paginas);
 
   return {
     firma: `huerfana:${consulta}`,
@@ -94,8 +112,11 @@ const reclamar = ({ consulta, impresiones, clics, apariciones, mejor, deberia },
     titulo: `Reclamar "${consulta}"`,
     porque:
       `${numero(impresiones)} impresiones de demanda y ${numero(clics)} clics, con ${mejor.dominio} ` +
-      `en posicion ${decimal(mejor.posicion)}, y ninguna pagina la declara.`,
-    donde: destino.slice(0, 1).map(ubicacion),
+      `en posicion ${decimal(mejor.posicion)}, y ninguna pagina la declara.` +
+      (pagina && !porTema
+        ? ` De las paginas de ${deberia}, ninguna comparte palabras con ella: va a la primera, comprobar que es la que toca.`
+        : ''),
+    donde: pagina ? [ubicacion(pagina)] : [],
     hacer: `Anadir "${consulta}" al meta keywords y usar esas palabras en el copy visible.`
   };
 };
@@ -140,7 +161,7 @@ const derivarAcciones = (
   // Solo se descarta cuando la declaracion ya esta donde toca y lo unico que falta es
   // tiempo. Un reparto mal hecho se corrige igual, sea la pagina nueva o vieja.
   const faltaSoloTiempo = ({ consulta, deberia }) => {
-    const duenno = porKeyword.get(consulta) || [];
+    const duenno = declaradaPor(consulta, porKeyword);
     return declaradaDondeToca(duenno, deberia) && naceDentroDeLaVentana(duenno, ventana);
   };
 
@@ -148,14 +169,14 @@ const derivarAcciones = (
   // nada que quitar ni que ganar.
   const vaDelanteQuienToca = ({ consulta, apariciones, deberia }) => {
     const mejor = apariciones.reduce((a, b) => (a.posicion <= b.posicion ? a : b));
-    return declaradaDondeToca(porKeyword.get(consulta) || [], deberia) && mejor.dominio === deberia;
+    return declaradaDondeToca(declaradaPor(consulta, porKeyword), deberia) && mejor.dominio === deberia;
   };
 
   // Lo que cada tipo cambia, para saber si ya se toco hace poco: mover o reforzar toca las
   // keywords y el copy de quien declara la consulta; reclamar, las de la pagina destino;
   // reescribir, el title y la description de la pagina que rankea.
-  const keywordsEnCooldown = ({ consulta }) => enCooldown(porKeyword.get(consulta) || [], ['keywords', 'copy']);
-  const paginaDestino = ({ deberia }) => paginas.filter(({ dominio }) => dominio === deberia).slice(0, 1);
+  const keywordsEnCooldown = ({ consulta }) => enCooldown(declaradaPor(consulta, porKeyword), ['keywords', 'copy']);
+  const paginaDestino = (hallazgo) => [destinoDeReclamo(hallazgo, paginas).pagina].filter(Boolean);
 
   // Los motivos van por orden: la demanda es el ultimo, porque una candidata que ademas
   // falla por otra cosa no esta en vigilancia, solo sin demanda. Las listas llegan

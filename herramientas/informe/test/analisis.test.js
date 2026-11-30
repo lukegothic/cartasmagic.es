@@ -150,6 +150,30 @@ test('no la da por huerfana si una pagina la lleva en su meta', () => {
   assert.equal(sinDuenno.length, 0);
 });
 
+// El informe del 2026-11-27 mando reclamar "cartas magic precios" en la portada, con
+// "precio cartas magic" ya declarada en un articulo. Para el buscador es la misma busqueda.
+test('una variante en otro orden y en plural de una keyword declarada no es huerfana', () => {
+  const articulo = { dominio: HUB, ruta: '/blog/como-saber-cuanto-vale-una-carta-magic' };
+  const porKeyword = new Map([['precio cartas magic', [articulo]]]);
+  const filas = [{ dominio: HUB, claves: ['cartas magic precios'], clics: 0, impresiones: 40, posicion: 9.4 }];
+  const { sinDuenno } = avisos(agrupar(filas), porKeyword);
+  assert.equal(sinDuenno.length, 0);
+});
+
+test('una variante con "de" la reclama la pagina que declara la keyword sin el', () => {
+  const portada = { dominio: HUB, ruta: '/' };
+  const porKeyword = new Map([['valor cartas magic', [portada]]]);
+  const filas = [{ dominio: HUB, claves: ['valor de cartas magic'], clics: 0, impresiones: 200, posicion: 6 }];
+  const { sinDuenno, ctrBajo } = avisos(agrupar(filas), porKeyword);
+  assert.equal(sinDuenno.length, 0);
+  assert.deepEqual(ctrBajo[0].reclaman, [portada]);
+});
+
+test('el dominio de una variante declarada es el de la pagina que la declara', () => {
+  const porKeyword = new Map([['valoracion cartas magic', [{ dominio: VENDER, ruta: '/valoracion-cartas-magic' }]]]);
+  assert.equal(dominioQueTocaria('cartas magic valoraciones', porKeyword), VENDER);
+});
+
 test('avisa de posicion buena con CTR pobre', () => {
   const porKeyword = new Map([
     ['vender cartas magic', [{ dominio: VENDER, ruta: '/', fichero: 'apps/vender/lib/metadatos.js' }]]
