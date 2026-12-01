@@ -8,6 +8,7 @@ const { mensajeDeError } = require('../lib/mensajes-error');
 const { buscarCodigosPostales } = require('../lib/codigo-postal');
 const { componerLeadConfirmado, rangoDeCartas } = require('../lib/lead-confirmado');
 const { enviarEventoGa4 } = require('../lib/ga4-servidor');
+const { avisoNavidad } = require('../lib/aviso-navidad');
 const textos = require('../lib/textos');
 const meta = require('../lib/metadatos');
 const { ACTUALIZADA, CARTAS, formatoPrecio } = require('../lib/hotlist-cartas');
@@ -62,6 +63,7 @@ module.exports = (app) => {
       ...meta.INDEX,
       ld_json: meta.indexLdJson(),
       textos,
+      avisoNavidad: avisoNavidad(new Date()),
       faq: textos.PROCESO_FAQ
     });
   });
@@ -80,6 +82,7 @@ module.exports = (app) => {
       ...meta.VALORACION,
       ld_json: meta.valoracionLdJson(),
       textos,
+      avisoNavidad: avisoNavidad(new Date()),
       faq: null,
       enviado: false,
       errorCode: null,
@@ -124,6 +127,7 @@ module.exports = (app) => {
       ...meta.MANABOX,
       ld_json: meta.manaboxLdJson(),
       textos,
+      avisoNavidad: avisoNavidad(new Date()),
       faq: null,
       enviado: false,
       errorCode: null,

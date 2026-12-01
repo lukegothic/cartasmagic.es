@@ -390,6 +390,17 @@ button:hover {
    CONTACT BUTTONS - Mobile First
    ============================================= */
 
+/* Plazo de campaña: destaca sobre la intro sin competir con el boton principal. */
+.aviso-navidad {
+    display: inline-block;
+    margin: 0 auto 1.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--mtg-primary);
+    border-radius: 6px;
+    color: var(--mtg-primary);
+    font-weight: 600;
+}
+
 .contact-intro {
     font-size: 1.1rem;
     color: var(--mtg-text-muted);

@@ -39,6 +39,12 @@ const AVISO_COOKIES = {
   rechazar: 'Rechazar'
 };
 
+// La fecha sale de contar hacia atras desde las promesas: valorada el lunes 21, aceptada el
+// 22 y pagada el miercoles 23, con margen para que Correos vaya lento en plena campaña.
+const NAVIDAD = {
+  aviso: 'Envía tu colección antes del 12 de diciembre y cobra antes de Navidad'
+};
+
 // Las preguntas se pintan en la portada y ademas alimentan el FAQPage de schema.org, que
 // las lee de aqui: una sola fuente para que la respuesta visible y la indexada no se
 // separen al editar una.
@@ -436,6 +442,6 @@ const ERRORES = {
 const ERROR_GENERICO = 'No se ha podido completar la operación. Prueba otra vez o escribe a contacto@vendercartasmagic.es';
 
 module.exports = {
-  MARCA, PIE, AVISO_COOKIES, PROCESO_FAQ, PORTADA, FORMULARIO, ENVIANDO, VALORACION, MANABOX,
+  MARCA, PIE, AVISO_COOKIES, NAVIDAD, PROCESO_FAQ, PORTADA, FORMULARIO, ENVIANDO, VALORACION, MANABOX,
   ATAJO_MANABOX, COMPARATIVA, HOTLIST, AVISO_LEGAL, CONTACTO, PRIVADA, ERRORES, ERROR_GENERICO
 };

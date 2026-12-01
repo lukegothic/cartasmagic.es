@@ -34,6 +34,13 @@ Desglose de los parámetros:
 | `utm_medium` | `parcel` | La vía por la que llega, dentro del paquete |
 | `utm_campaign` | `cardmarket` | El origen de la venta que genera el envío |
 
+Las tarjetas de la tirada de Navidad de 2026 llevan otro QR, igual salvo la campaña, para
+que el informe de los lunes separe lo que trae la campaña:
+
+```
+https://vendercartasmagic.es/valoracion-cartas-magic?utm_source=business-card&utm_medium=parcel&utm_campaign=navidad
+```
+
 El destino es la página de valoración, no la portada: quien escanea el QR ya tiene
 intención, y hacerle pasar por la portada añade un paso que puede perderlo.
 
