@@ -1,5 +1,5 @@
 ---
-titulo: Precio de una carta Magic: cómo saber cuánto vale
+titulo: "Precio de una carta Magic: cómo saber cuánto vale"
 descripcion: "El precio de una carta Magic lo establecen siete factores: edición, versión, idioma, estado, acabado, demanda y liquidez. Con precios reales de Cardmarket"
 fecha: 2026-09-05
 keywords: cuanto vale una carta magic, precio cartas magic, saber el precio de una carta magic

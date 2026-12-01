@@ -252,3 +252,11 @@ test('no marca como pie una imagen que sigue a otra imagen', () => {
   assert.ok(!/<p class="pie-de-foto"><img[^>]+2\.jpg/.test(entrada.html));
   assert.match(entrada.html, /<p class="pie-de-foto">Pie de la segunda\.<\/p>/);
 });
+
+// Una entrada que no se lee se descarta sin avisar y su URL pasa a dar 404 en produccion.
+test('publica todos los articulos del directorio de contenido real', () => {
+  const directorio = path.join(__dirname, '..', 'content');
+  const ficheros = fs.readdirSync(directorio).filter((f) => f.endsWith('.md'));
+  const publicados = leerEntradas(directorio).map(({ slug }) => `${slug}.md`);
+  assert.deepStrictEqual(publicados.sort(), ficheros.sort());
+});
