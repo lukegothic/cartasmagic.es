@@ -1,5 +1,5 @@
 const { numero, decimal, porcentaje } = require('./formato');
-const { agruparGeo, IMPRESIONES_PARA_PAGINA } = require('./geo');
+const { agruparGeo, PROPORCION_PARA_PAGINA } = require('./geo');
 const { agruparTemas, canibalizacionInterna, coberturaLlm } = require('./huecos');
 
 const enlace = ({ fichero, numeroLinea }) => `\`${fichero}:${numeroLinea}\``;
@@ -105,10 +105,11 @@ const seccionGeo = (consultas) => {
   const conPagina = zonas.filter(({ merecePagina }) => merecePagina);
   const veredicto = conPagina.length
     ? `Zonas con volumen para una pagina propia: ${conPagina.map(({ zona }) => zona).join(', ')}.`
-    : `Ninguna zona llega a ${IMPRESIONES_PARA_PAGINA} impresiones, que es el minimo para que ` +
-      'una pagina propia se sostenga. Una pagina por provincia hoy serian 52 paginas casi ' +
-      'iguales compitiendo entre ellas, que es lo que Google penaliza como doorway pages. ' +
-      'Lo que si cabe es mencionar las zonas con demanda dentro de una pagina que ya existe.';
+    : `Ninguna zona llega al ${porcentaje(PROPORCION_PARA_PAGINA)} de las impresiones de la ` +
+      'consulta principal, que es el minimo para que una pagina propia se sostenga. Una pagina ' +
+      'por provincia serian 52 paginas casi iguales compitiendo entre ellas, que es lo que ' +
+      'Google penaliza como doorway pages. Lo que si cabe es mencionar las zonas con demanda ' +
+      'dentro de una pagina que ya existe.';
 
   return (
     '## Intencion local\n\n' +

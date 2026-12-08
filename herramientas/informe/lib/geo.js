@@ -29,9 +29,15 @@ const CIUDADES = {
   'san sebastian': 'guipuzcoa'
 };
 
-// Por debajo de esto una pagina por zona no se sostiene: son 52 paginas casi iguales
-// compitiendo entre ellas, que es justo lo que Google penaliza como doorway pages.
-const IMPRESIONES_PARA_PAGINA = 150;
+// Share of the head query's impressions a zone needs for its own page. Relative because in
+// a niche any fixed count is either never reached or meaningless: on 2026-12-04 a 150
+// floor dismissed Madrid at 6.5% of "vender cartas magic". One page for the one zone that
+// passes is not the 52 near-identical pages Google penalises as doorway pages.
+const PROPORCION_PARA_PAGINA = 0.05;
+
+// The busiest query without a zone: the demand a zone page would be carved out of.
+const impresionesCabecera = (filas) =>
+  Math.max(0, ...filas.filter(({ claves }) => !detectarGeo(claves[0])).map(({ impresiones }) => impresiones));
 
 // La comparacion es por palabra completa. Buscar la subcadena daria falsos positivos con
 // nombres cortos dentro de otras palabras.
@@ -62,9 +68,10 @@ const agruparGeo = (filas) => {
     acumulado.consultas.push({ consulta, impresiones, clics, posicion });
   }
 
+  const cabecera = impresionesCabecera(filas);
   return [...zonas.values()]
-    .map((z) => ({ ...z, merecePagina: z.impresiones >= IMPRESIONES_PARA_PAGINA }))
+    .map((z) => ({ ...z, merecePagina: cabecera > 0 && z.impresiones >= cabecera * PROPORCION_PARA_PAGINA }))
     .sort((a, b) => b.impresiones - a.impresiones);
 };
 
-module.exports = { detectarGeo, agruparGeo, IMPRESIONES_PARA_PAGINA };
+module.exports = { detectarGeo, agruparGeo, PROPORCION_PARA_PAGINA };

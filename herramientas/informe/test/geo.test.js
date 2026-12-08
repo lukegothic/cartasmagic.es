@@ -40,17 +40,34 @@ test('agrupa las consultas por zona y suma impresiones', () => {
   assert.equal(zonas[1].zona, 'barcelona');
 });
 
-// El aviso importante: con estas cifras una pagina por provincia no se sostiene, y el
-// informe tiene que decirlo en vez de invitar a crear 52 paginas casi iguales.
-test('marca si una zona tiene volumen suficiente para una pagina propia', () => {
-  const pocas = agruparGeo([
-    { claves: ['vender cartas magic madrid'], impresiones: 14, clics: 1, posicion: 12.6 }
+// In a niche a fixed impression count never fires: on 2026-12-04 Madrid had 25
+// impressions, 6.5% of the head query, and a 150 floor called it noise.
+test('a zone deserves a page by its share of the head query, not by a fixed count', () => {
+  const zonas = agruparGeo([
+    { claves: ['vender cartas magic'], impresiones: 387, clics: 27, posicion: 10.1 },
+    { claves: ['vender cartas magic madrid'], impresiones: 24, clics: 1, posicion: 10.6 },
+    { claves: ['comprar cartas magic madrid'], impresiones: 1, clics: 0, posicion: 30 },
+    { claves: ['vender cartas magic barcelona'], impresiones: 5, clics: 0, posicion: 17.4 }
   ]);
-  assert.equal(pocas[0].merecePagina, false);
 
-  const muchas = agruparGeo([
-    { claves: ['vender cartas magic madrid'], impresiones: 90, clics: 4, posicion: 12 },
-    { claves: ['comprar cartas magic madrid'], impresiones: 70, clics: 2, posicion: 15 }
+  assert.equal(zonas.find(({ zona }) => zona === 'madrid').merecePagina, true);
+  assert.equal(zonas.find(({ zona }) => zona === 'barcelona').merecePagina, false);
+});
+
+test('the head query is the busiest query without a zone', () => {
+  const [madrid] = agruparGeo([
+    { claves: ['vender cartas magic madrid'], impresiones: 30, clics: 0, posicion: 9 },
+    { claves: ['vender cartas magic'], impresiones: 1000, clics: 50, posicion: 8 },
+    { claves: ['donde vender cartas magic'], impresiones: 100, clics: 9, posicion: 6 }
   ]);
-  assert.equal(muchas[0].merecePagina, true);
+
+  assert.equal(madrid.merecePagina, false);
+});
+
+test('without a head query to compare against no zone deserves a page', () => {
+  const [madrid] = agruparGeo([
+    { claves: ['vender cartas magic madrid'], impresiones: 500, clics: 20, posicion: 5 }
+  ]);
+
+  assert.equal(madrid.merecePagina, false);
 });

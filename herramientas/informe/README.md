@@ -240,11 +240,13 @@ Secciones, por orden de utilidad:
 
 ### Sobre las paginas por provincia
 
-El umbral para proponer una pagina de zona son 150 impresiones. Por debajo, 52 paginas
-casi iguales compitiendo entre ellas son doorway pages, que es de lo poco que Google
-penaliza de forma explicita. Hoy la zona con mas demanda es Madrid y no llega ni de
-lejos al umbral, asi que el informe dice que no y explica por que. Cuando alguna zona
-pase del umbral lo dira solo.
+Una zona merece pagina propia cuando sus impresiones llegan al 5 % de las de la consulta
+principal, que es la consulta sin zona con mas impresiones. Es una proporcion y no una
+cifra fija porque en un nicho una cifra fija no se alcanza nunca: con 150 impresiones de
+umbral, Madrid se quedaba fuera el 2026-12-04 con el 6,5 % de "vender cartas magic".
+Lo que sigue sin tener sentido son 52 paginas casi iguales compitiendo entre ellas, que
+son doorway pages, de lo poco que Google penaliza de forma explicita. El informe propone
+solo las zonas que pasan el umbral, una a una.
 
 Mientras tanto lo que si cabe es nombrar las zonas con demanda dentro de una pagina que
 ya existe, sin crear ninguna nueva.
