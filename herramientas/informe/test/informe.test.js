@@ -258,6 +258,44 @@ test('leads with no submit attempts at all also raise a Measurement alarm', asyn
   assert.deepEqual(alarmas.map(({ evento }) => evento), ['generate_lead']);
 });
 
+// intento_envio fires on submit as the page unloads, so GA4 loses one now and then. On
+// 2026-12-05 one lost hit put 10 leads over 9 attempts and raised a false alarm.
+test('a step over the previous one by a lost hit or two raises no Measurement alarm', async () => {
+  const alarmas = await alarmasDeEmbudo(
+    null,
+    [SITIO_VENDER],
+    VENTANA_GA4,
+    eventosDeEmbudo(['ver_formulario', 82], ['empezar_formulario', 20], ['intento_envio', 9], ['generate_lead', 10])
+  );
+
+  assert.deepEqual(alarmas, []);
+});
+
+test('a step over the previous one by 3 events but under 20% raises no Measurement alarm', async () => {
+  const alarmas = await alarmasDeEmbudo(
+    null,
+    [SITIO_VENDER],
+    VENTANA_GA4,
+    eventosDeEmbudo(['ver_formulario', 200], ['empezar_formulario', 100], ['intento_envio', 50], ['generate_lead', 53])
+  );
+
+  assert.deepEqual(alarmas, []);
+});
+
+test('the funnel table marks a step within the lost-hit margin instead of giving a percentage', async () => {
+  const texto = await bloqueGA4(
+    null,
+    SITIO_VENDER,
+    VENTANA_GA4,
+    eventosDeEmbudo(['intento_envio', 9], ['generate_lead', 10])
+  );
+
+  const lead = texto.split('\n').find((linea) => /^\s*Lead\s/.test(linea));
+  assert.doesNotMatch(lead, /111,1 %/);
+  assert.doesNotMatch(lead, /fallo de medicion/);
+  assert.match(lead, /dentro del margen de perdida/);
+});
+
 test('a funnel whose steps never exceed the previous one raises no Measurement alarm', async () => {
   const alarmas = await alarmasDeEmbudo(
     null,

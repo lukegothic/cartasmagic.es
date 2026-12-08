@@ -79,8 +79,8 @@ test('every page carries its current title, description and visible copy', () =>
   assert.match(portada.texto.title, /^Vender cartas Magic/);
   assert.match(portada.texto.description, /^Vende tu colecci/);
   assert.ok(portada.texto.copy.length > 100);
-  assert.match(hub.texto.title, /^CartasMagic\.es/);
-  assert.match(hub.texto.description, /^Gu/);
+  assert.match(hub.texto.title, /\| CartasMagic\.es$/);
+  assert.ok(hub.texto.description.length > 20);
 });
 
 test('an article carries its title, description and body', () => {

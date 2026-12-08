@@ -128,10 +128,20 @@ const bloqueGSC = async (auth, dominio, ventana, pedirGSC = consultaGSC) => {
 // Un paso no puede tener mas eventos que el anterior: si los tiene, el fallo es de medicion
 // y un porcentaje por encima de 100 lo haria pasar por conversion. Con cero eventos antes
 // tambien cuenta: leads sin un solo intento de envio no son conversion, son el mismo fallo.
-const superaAlAnterior = (cuenta, i) =>
-  i > 0 &&
-  !EMBUDO[i].suelto &&
-  (cuenta.get(EMBUDO[i].evento) || 0) > (cuenta.get(EMBUDO[i - 1].evento) || 0);
+const excesoSobreAnterior = (cuenta, i) =>
+  i > 0 && !EMBUDO[i].suelto ? (cuenta.get(EMBUDO[i].evento) || 0) - (cuenta.get(EMBUDO[i - 1].evento) || 0) : 0;
+
+// intento_envio fires on submit while the page unloads and GA4 loses one now and then, so
+// at about 10 events a single lost hit put Lead over it on 2026-12-05. Only an excess past
+// both limits is a measurement failure: the double count of October was 14 over 10.
+const EXCESO_MINIMO = 3;
+const EXCESO_PROPORCION = 0.2;
+
+const superaAlAnterior = (cuenta, i) => {
+  const exceso = excesoSobreAnterior(cuenta, i);
+  const anterior = cuenta.get(EMBUDO[i - 1]?.evento) || 0;
+  return exceso >= EXCESO_MINIMO && exceso > anterior * EXCESO_PROPORCION;
+};
 
 // Por pagina, porque la portada se mide con lo que pasa en ella y no en todo el sitio.
 const pedirEventosEmbudo = (pedirGA4, auth, ga4, rango, dominio) =>
@@ -271,6 +281,9 @@ const bloqueGA4 = async (auth, { dominio, ga4 }, ventana, pedirGA4 = consultaGA4
         const ratio = anterior ? valor / anterior : null;
         if (superaAlAnterior(cuenta, i)) {
           return [etiqueta, numero(valor), '', 'mas eventos que el paso anterior, fallo de medicion'];
+        }
+        if (excesoSobreAnterior(cuenta, i) > 0) {
+          return [etiqueta, numero(valor), '', 'mas eventos que el paso anterior, dentro del margen de perdida'];
         }
         const flojo = minimo && ratio !== null && ratio < minimo;
         return [
