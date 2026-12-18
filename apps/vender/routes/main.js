@@ -8,6 +8,7 @@ const { mensajeDeError } = require('../lib/mensajes-error');
 const { buscarCodigosPostales } = require('../lib/codigo-postal');
 const { componerLeadConfirmado, rangoDeCartas } = require('../lib/lead-confirmado');
 const { enviarEventoGa4 } = require('../lib/ga4-servidor');
+const { componerConteo, esConteoConocido } = require('../lib/conteo-formulario');
 const { avisoNavidad } = require('../lib/aviso-navidad');
 const textos = require('../lib/textos');
 const meta = require('../lib/metadatos');
@@ -176,6 +177,17 @@ module.exports = (app) => {
   });
 
   mountConfirmation(app, '/presupuesto-manabox', vistaManabox);
+
+  // Los pasos de los formularios para quien no ha aceptado las cookies (#20). Un bot se
+  // contesta igual que un paso valido para no darle pistas de que se le descarta. GA4 va
+  // sin await por lo mismo que en confirmarLead.
+  app.post('/conteo-formulario', (req, res) => {
+    const datos = { ...req.body };
+    if (!esConteoConocido(datos)) return res.sendStatus(400);
+    const cuerpo = componerConteo({ datos, userAgent: req.get('user-agent'), clientId: randomUUID() });
+    if (cuerpo) enviarEventoGa4(cuerpo);
+    res.sendStatus(204);
+  });
 
   // El listado solo cambia al regenerar data/codigos-postales.tsv, asi que el navegador puede
   // guardar cada respuesta un dia y no repetir la peticion al borrar y volver a teclear.
