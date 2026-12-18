@@ -128,7 +128,7 @@ const EXPLICACION = [
   '  cuenta a quien acepta, y por eso despues no sirve: lead_confirmado cuenta a todos. Antes del',
   '  aviso generate_lead tambien contaba a todos, asi que las dos cifras miden casi a la misma',
   '  gente, pero no son la misma medida. La temporada de Navidad cae dentro de las semanas de despues.',
-  '  La calidad de los leads se lee a mano en docs/lead-outcomes.md.'
+  '  La calidad de los leads se lee a mano en lead-outcomes.md, en el repo privado cartasmagic-negocio.'
 ].join('\n');
 
 const bloqueRevision = async (auth, ga4, hoy, pedirGA4 = consultaGA4) => {
