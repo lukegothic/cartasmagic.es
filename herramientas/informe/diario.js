@@ -2,6 +2,7 @@ const { cliente } = require('./lib/google');
 const { construirIndice, leerLlms } = require('./lib/keywords');
 const { SITIOS, fechas, bloqueGSC, bloqueGA4, bloqueLeads, alarmasDeEmbudo, consultasPostCambio } = require('./lib/informe');
 const { bloqueRevision } = require('./lib/revision-formulario');
+const { bloqueEmbudoServidor } = require('./lib/embudo-servidor');
 const { decidir, fechasPostCambio } = require('./lib/decision');
 const { leer, guardar } = require('./lib/estado');
 const { ultimoCambioGit } = require('./lib/git');
@@ -73,6 +74,8 @@ const principal = async () => {
     // Las fechas en que sale las decide el propio bloque.
     const revision = await bloqueRevision(auth, process.env.GA4_PROPIEDAD, hoy);
     if (revision) bloquesEmbudo.push(revision);
+    const embudoServidor = await bloqueEmbudoServidor(auth, process.env.GA4_PROPIEDAD, ventana);
+    if (embudoServidor) bloquesEmbudo.push(embudoServidor);
     for (const sitio of SITIOS) bloquesEmbudo.push(await bloqueGA4(auth, sitio, ventana));
   }
 

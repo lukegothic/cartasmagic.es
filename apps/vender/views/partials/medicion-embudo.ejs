@@ -5,14 +5,28 @@
 // no interviene ninguna decision del visitante.
 (function () {
     var form = document.querySelector('.lead-form');
-    if (!form || typeof gtag !== 'function') return;
+    if (!form) return;
 
     var formulario = '<%= etiquetaConversion %>';
     var empezado = false;
     var ultimoCampo = null;
     var terminado = false;
 
+    // Cada paso sale dos veces. gtag solo apunta con las cookies aceptadas. El servidor
+    // cuenta a todos (#20), y por eso el envio no lleva cookies ni guarda nada en el
+    // navegador: solo el paso, el formulario y el campo, nunca lo que se escribe en el.
+    var contarEnServidor = function (nombre, extra) {
+        if (!navigator.sendBeacon) return;
+        var datos = new URLSearchParams({ evento: nombre, formulario: formulario });
+        var campo = extra && (extra.primer_campo || extra.ultimo_campo);
+        if (campo) datos.set('campo', campo);
+        if (extra && typeof extra.valido === 'boolean') datos.set('valido', String(extra.valido));
+        navigator.sendBeacon('/conteo-formulario', datos);
+    };
+
     var evento = function (nombre, extra) {
+        contarEnServidor(nombre, extra);
+        if (typeof gtag !== 'function') return;
         gtag('event', nombre, Object.assign({ event_category: 'formulario', event_label: formulario }, extra || {}));
     };
 
