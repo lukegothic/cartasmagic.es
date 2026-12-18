@@ -235,7 +235,7 @@ const seccionDatos = (porDominio) => {
   return `## Datos en bruto\n\n${bloques.join('\n\n')}`;
 };
 
-const componerMarkdown = ({ ventana, indice, acciones, descartes, vigilancia, hallazgos, consultas, porDominio, llms, embudo, alarmas = [] }) => {
+const componerMarkdown = ({ ventana, indice, acciones, descartes, vigilancia, hallazgos, consultas, porDominio, llms, embudo, alarmas = [], sinRespuesta = null }) => {
   const partes = [
     `# Informe cartasmagic ${ventana.hasta}`,
     '',
@@ -245,6 +245,8 @@ const componerMarkdown = ({ ventana, indice, acciones, descartes, vigilancia, ha
     '> Este fichero esta pensado para pasarselo a un agente y que aplique los cambios.',
     '> Cada accion lleva el fichero y la linea exacta.',
     '',
+    // Antes que las alarmas: un lead sin contestar es dinero que se enfria cada dia.
+    ...(sinRespuesta ? [sinRespuesta, ''] : []),
     ...(alarmas.length ? [seccionAlarmas(alarmas), ''] : []),
     seccionAcciones(acciones),
     '',

@@ -208,3 +208,24 @@ test('a Measurement alarm is named in the report even without the funnel section
 test('no Measurement alarm section when none is raised', () => {
   assert.doesNotMatch(withAlarms([]), /Alarmas de medicion/);
 });
+
+// Un lead sin contestar es dinero que se enfria: va lo primero, antes que cualquier alarma.
+test('unanswered leads go first, right after the header', () => {
+  const markdown = componerMarkdown({
+    ventana: { desde: '2026-07-10', hasta: '2026-10-07' },
+    indice: { paginas: [], porKeyword: new Map() },
+    acciones: [],
+    descartes: [],
+    vigilancia: [],
+    hallazgos: { canibalizacion: [], malDominio: [], sinDuenno: [], ctrBajo: [], muertas: [] },
+    consultas: [],
+    porDominio: [],
+    llms: [],
+    embudo: null,
+    sinRespuesta: '\nLeads sin respuesta\n-------------------\n  fila'
+  });
+
+  const posicion = markdown.indexOf('Leads sin respuesta');
+  assert.ok(posicion > 0);
+  assert.ok(posicion < markdown.indexOf('## '), 'before the first regular section');
+});
