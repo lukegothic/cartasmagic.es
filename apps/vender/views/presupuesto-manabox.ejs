@@ -10,6 +10,7 @@
         <form class="lead-form" method="post" action="/presupuesto-manabox">
             <label for="url" class="campo-obligatorio"><%= textos.FORMULARIO.url.label %></label>
             <input type="url" id="url" name="url" required placeholder="<%= textos.FORMULARIO.url.placeholder %>" value="<%= valores.url || '' %>">
+            <%- include('partials/subir-csv') %>
 
             <%- include('partials/codigo-postal') %>
 

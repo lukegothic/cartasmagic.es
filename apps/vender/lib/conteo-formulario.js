@@ -6,7 +6,7 @@
 const CAMPOS_COMUNES = ['codigoPostal', 'nombre', 'email', 'direccion', 'mensaje'];
 const CAMPOS = {
   valoracion: ['volumen', ...CAMPOS_COMUNES],
-  manabox: ['url', ...CAMPOS_COMUNES]
+  manabox: ['url', 'csv', ...CAMPOS_COMUNES]
 };
 
 // Que parametro lleva el campo en cada paso. Los nombres son los de los eventos de gtag,

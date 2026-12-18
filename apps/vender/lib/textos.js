@@ -254,6 +254,16 @@ const MANABOX = {
       'Pégalo aquí arriba con tu correo y recibes el presupuesto en unos minutos'
     ],
     nota: 'El enlace tiene que ser público. Si está en privado no podemos leer la lista.'
+  },
+  // La otra forma de mandar la lista: la coleccion entera de una vez. Quien tenia la
+  // coleccion repartida en mazos mandaba un formulario por mazo o se rendia y la mandaba por
+  // correo, fuera del formulario.
+  csv: {
+    label: '¿Tienes la colección repartida en muchos mazos? Sube el CSV',
+    nota: 'En ManaBox, exporta la colección en CSV y súbelo aquí en lugar del enlace. Valoramos todas las cartas de una vez',
+    elegido: (fichero) => `${fichero} listo para enviar. El enlace ya no hace falta`,
+    demasiadoGrande: 'El fichero pasa de 2 MB. Escribe a contacto@vendercartasmagic.es y lo valoramos a mano',
+    nombreLista: 'Tu colección'
   }
 };
 
@@ -433,6 +443,10 @@ const ERRORES = {
   MAZO_NO_ACCESIBLE: 'No se ha podido abrir el mazo. Comprueba que el enlace es público y vuelve a probar',
   MAZO_NO_LEIBLE: 'No se ha podido leer la lista de cartas. Comprueba que el enlace es público y vuelve a probar',
   MAZO_VACIO: 'Ese mazo no tiene cartas',
+  CSV_NO_VALIDO: 'El fichero no es un CSV de ManaBox. Tiene que llevar las columnas Scryfall ID y Quantity',
+  CSV_VACIO: 'El fichero no tiene cartas',
+  CSV_DEMASIADO_GRANDE: 'La colección tiene demasiadas cartas distintas para valorarla al momento. Escribe a contacto@vendercartasmagic.es y la valoramos a mano',
+  PRECIOS_NO_DISPONIBLES: 'No se han podido consultar los precios ahora mismo. Prueba otra vez en unos minutos',
   DEMASIADOS_INTENTOS: 'Se han recibido varios envíos seguidos. Conviene esperar un rato antes de volver a probar',
   ENVIO_FALLIDO: 'No se ha podido enviar. Prueba otra vez o escribe a contacto@vendercartasmagic.es'
 };

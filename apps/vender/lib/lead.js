@@ -66,12 +66,15 @@ const validarLeadMazo = (body) => {
   if (!EMAIL_VALIDO.test(email)) return { error: 'EMAIL_NO_VALIDO', valores };
   if (campoCodigoPostal.error) return { error: campoCodigoPostal.error, valores };
 
-  const idMazo = extraerIdMazo(url);
-  if (!idMazo) return { error: 'ENLACE_NO_VALIDO', valores };
+  // El csv trae la coleccion entera y gana al enlace si llegan los dos. No vuelve en valores:
+  // el fichero no se puede repintar en el campo, hay que elegirlo otra vez.
+  const csv = String(body.csv ?? '').trim();
+  const idMazo = csv ? null : extraerIdMazo(url);
+  if (!csv && !idMazo) return { error: 'ENLACE_NO_VALIDO', valores };
 
   const { codigoPostal } = campoCodigoPostal;
   const direccion = leerDireccion(body, codigoPostal);
-  return { lead: { nombre, email, mensaje, url, idMazo, codigoPostal, direccion }, valores };
+  return { lead: { nombre, email, mensaje, url: csv ? '' : url, idMazo, csv: csv || null, codigoPostal, direccion }, valores };
 };
 
 module.exports = { validarLead, componerCorreo, validarLeadMazo };

@@ -155,6 +155,8 @@ const MANABOX = {
   asuntoCliente: 'Tu presupuesto - vendercartasmagic.es',
   notas: {
     enlace: 'Enlace:',
+    origen: 'Lista:',
+    csv: 'CSV subido desde el formulario, con precios del día de Scryfall',
     mazo: 'Mazo:',
     mercado: 'Mercado:',
     sePaga: (porcentaje) => `se paga el ${porcentaje} %`,

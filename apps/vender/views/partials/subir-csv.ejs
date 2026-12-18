@@ -1,0 +1,61 @@
+<label for="fichero-csv"><%= textos.MANABOX.csv.label %></label>
+<%# Sin name: el fichero no viaja como fichero, que pediria un multipart. El texto se copia
+    al campo csv y se envia como el resto del formulario. %>
+<input type="file" id="fichero-csv" accept=".csv,text/csv">
+<textarea id="csv" name="csv" hidden></textarea>
+<p class="atajo-nota" id="csv-estado" aria-live="polite"><%= textos.MANABOX.csv.nota %></p>
+<script>
+// Leer el fichero es lo unico que hace el navegador: el csv se valida, se valora y se le
+// ponen precios en el servidor. Con el fichero elegido el enlace deja de ser obligatorio.
+(function () {
+    var fichero = document.getElementById('fichero-csv');
+    var csv = document.getElementById('csv');
+    var url = document.getElementById('url');
+    var estado = document.getElementById('csv-estado');
+    var etiquetaUrl = document.querySelector('label[for="url"]');
+    if (!fichero || !csv || !url || !estado || !etiquetaUrl || !window.FileReader) return;
+
+    var enlaceObligatorio = function (obligatorio) {
+        url.required = obligatorio;
+        etiquetaUrl.classList.toggle('campo-obligatorio', obligatorio);
+    };
+
+    var TEXTOS = <%- JSON.stringify({ nota: textos.MANABOX.csv.nota, demasiadoGrande: textos.MANABOX.csv.demasiadoGrande }) %>;
+    var ELEGIDO = <%- JSON.stringify(textos.MANABOX.csv.elegido('{fichero}')) %>;
+    // El servidor admite 3 MB de formulario. 2 MB de csv son unas 10.000 filas, y el
+    // margen cubre lo que crece el texto al codificarlo para el envio.
+    var MAXIMO_BYTES = 2 * 1024 * 1024;
+
+    // Se avisa como si se escribiera en el campo: asi la medicion del embudo apunta el csv
+    // como campo tocado, y la validacion quita el aviso del enlace si lo tenia.
+    var avisarCambio = function (campo) {
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    var vaciar = function (texto) {
+        csv.value = '';
+        enlaceObligatorio(true);
+        estado.textContent = texto;
+    };
+
+    fichero.addEventListener('change', function () {
+        var elegido = fichero.files && fichero.files[0];
+        if (!elegido) return vaciar(TEXTOS.nota);
+        if (elegido.size > MAXIMO_BYTES) {
+            fichero.value = '';
+            return vaciar(TEXTOS.demasiadoGrande);
+        }
+
+        var lector = new FileReader();
+        lector.onload = function () {
+            csv.value = String(lector.result || '');
+            enlaceObligatorio(false);
+            estado.textContent = ELEGIDO.replace('{fichero}', elegido.name);
+            // El csv el ultimo, para que quede como ultimo campo tocado si se abandona aqui.
+            avisarCambio(url);
+            avisarCambio(csv);
+        };
+        lector.readAsText(elegido);
+    });
+})();
+</script>

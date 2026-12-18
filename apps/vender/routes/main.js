@@ -2,6 +2,8 @@ const { randomUUID } = require('node:crypto');
 const { validarLead, componerCorreo, validarLeadMazo } = require('../lib/lead');
 const { componerCorreoMazo } = require('../lib/correo-manabox');
 const { descargarMazo } = require('../lib/manabox-fetch');
+const { leerCsvManabox } = require('../lib/manabox-csv');
+const { ponerPrecios } = require('../lib/scryfall-precios');
 const { crearLimitador } = require('../lib/limite');
 const { enviarAviso } = require('../lib/mailer');
 const { mensajeDeError } = require('../lib/mensajes-error');
@@ -140,6 +142,15 @@ module.exports = (app) => {
 
   const permitirPresupuesto = crearLimitador();
 
+  // El csv llega sin precios: se le ponen los del dia antes de valorar, y queda con la misma
+  // forma que un mazo descargado, asi que el resto del camino no distingue el origen.
+  const leerColeccionCsv = async (csv) => ({
+    nombre: textos.MANABOX.csv.nombreLista,
+    formato: '',
+    esCsv: true,
+    cartas: await ponerPrecios(leerCsvManabox(csv))
+  });
+
   app.get('/presupuesto-manabox', (req, res) => vistaManabox(res));
 
   app.post('/presupuesto-manabox', async (req, res) => {
@@ -149,16 +160,20 @@ module.exports = (app) => {
     // Se limita por mazo y no por ip: detrás de un proxy, de un operador móvil o de una red
     // compartida, muchos visitantes distintos llegan con la misma ip, y un limite por ip
     // bloquearía a gente que no ha hecho nada. Repetir el mismo mazo si es abuso.
-    if (!permitirPresupuesto(`mazo:${lead.idMazo}`)) {
+    // El csv no tiene id de mazo, asi que se limita por correo, como la valoracion.
+    if (!permitirPresupuesto(lead.csv ? `csv:${lead.email}` : `mazo:${lead.idMazo}`)) {
       return vistaManabox(res.status(429), { errorCode: 'DEMASIADOS_INTENTOS', valores });
     }
 
     let mazo;
     try {
-      mazo = await descargarMazo(lead.idMazo);
+      mazo = lead.csv ? await leerColeccionCsv(lead.csv) : await descargarMazo(lead.idMazo);
     } catch (err) {
-      // Un fallo aquí es casi siempre un mazo privado o borrado, así que es un 400 y no un 500.
-      return vistaManabox(res.status(400), { errorCode: err.code ?? 'MAZO_NO_ACCESIBLE', valores });
+      // Un fallo aquí es casi siempre un mazo privado o borrado, o un fichero que no es de
+      // ManaBox, así que es un 400. Si lo que falla es Scryfall, el visitante no ha hecho
+      // nada mal y puede volver a probar: 503.
+      const status = err.code === 'PRECIOS_NO_DISPONIBLES' ? 503 : 400;
+      return vistaManabox(res.status(status), { errorCode: err.code ?? 'MAZO_NO_ACCESIBLE', valores });
     }
 
     try {

@@ -69,7 +69,7 @@ const notas = ({ lead, mazo, presupuesto, csv }) =>
     lineas: [
       `${NOTAS_INTERNAS.correo} ${lead.email}`,
       `${NOTAS_INTERNAS.codigoPostal} ${lineaCodigoPostal(lead.codigoPostal)}`,
-      `${MANABOX.notas.enlace} ${lead.url}`,
+      mazo.esCsv ? `${MANABOX.notas.origen} ${MANABOX.notas.csv}` : `${MANABOX.notas.enlace} ${lead.url}`,
       `${MANABOX.notas.mazo} ${[mazo.nombre, mazo.formato].filter(Boolean).join(SEPARADOR)}`,
       `${MANABOX.notas.mercado} ${euros(presupuesto.valorMercado)} EUR${SEPARADOR}${MANABOX.notas.sePaga(Math.round((presupuesto.oferta / presupuesto.valorMercado) * 100))}`,
       `${MANABOX.notas.foils} ${presupuesto.totalFoils}`,

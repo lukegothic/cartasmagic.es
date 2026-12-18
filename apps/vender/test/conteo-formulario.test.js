@@ -53,7 +53,7 @@ test('rechaza eventos, formularios y campos que no conoce', () => {
 test('acepta todos los campos de cada formulario', () => {
   ['volumen', 'codigoPostal', 'nombre', 'email', 'direccion', 'mensaje'].forEach((campo) =>
     assert.ok(contar({ evento: 'empezar_formulario', formulario: 'valoracion', campo }), campo));
-  ['url', 'codigoPostal', 'nombre', 'email', 'direccion', 'mensaje'].forEach((campo) =>
+  ['url', 'csv', 'codigoPostal', 'nombre', 'email', 'direccion', 'mensaje'].forEach((campo) =>
     assert.ok(contar({ evento: 'abandonar_formulario', formulario: 'manabox', campo }), campo));
 });
 
