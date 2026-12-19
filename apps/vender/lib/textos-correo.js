@@ -30,6 +30,7 @@ const PASOS_REENVIO = {
   ],
   quitarNotas: (fichero) => `Quita este fichero (${fichero}) de los adjuntos: lleva lo que pagas`,
   quitarCsv: (fichero) => `Decide si el desglose (${fichero}) va al cliente`,
+  quitarManabox: (fichero) => `Quita la lista original (${fichero}) de los adjuntos: es para cargarla en mtginvestor`,
   adjuntarEtiqueta: 'Adjunta la etiqueta de Correos, que este cliente ya ha dejado dirección',
   // El asunto va en una linea suelta, sin nada delante, para copiarlo de un tiron.
   asunto: 'Asunto para el cliente:',

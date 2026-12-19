@@ -74,4 +74,4 @@ const leerCsvManabox = (texto) => {
   return cartas;
 };
 
-module.exports = { leerCsvManabox, MAXIMO_CARTAS_DISTINTAS };
+module.exports = { leerCsvManabox, lineas, partirFila, MAXIMO_CARTAS_DISTINTAS };

@@ -108,3 +108,40 @@ test('las notas internas dicen que la lista llego en csv', async (t) => {
   assert.match(notas.content, /CSV/);
   assert.doesNotMatch(notas.content, /Enlace: \r?\n/);
 });
+
+const manaboxDe = ({ attachments }) => attachments.find(({ filename }) => filename.startsWith('manabox-'));
+
+// El desglose no lleva ni la version ni el estado ni el idioma de cada carta: sin el fichero
+// del cliente, mtginvestor tiene que adivinarlos.
+test('el csv del cliente viaja adjunto, con todas sus columnas', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: veinteEuros });
+  t.after(cerrar);
+
+  const cabecera = `${CABECERA},Condition,Language`;
+  const carta = '"Yomiji, Who Bars the Way",CHK,Champions of Kamigawa,51,etched,rare,1,7,00000000-0000-4000-8000-000000000007,0.10,good,ja';
+  await enviar(puerto, `\uFEFF${[cabecera, carta].join('\r\n')}\r\n`);
+
+  const adjunto = manaboxDe(correos[0]);
+  assert.equal(adjunto.filename, 'manabox-Ivan-Perez.csv');
+  assert.match(adjunto.contentType, /text\/csv/);
+  assert.equal(adjunto.content, `\uFEFF${[cabecera, carta].join('\r\n')}`);
+});
+
+test('el csv del cliente no puede ejecutar formulas al abrirlo', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: veinteEuros });
+  t.after(cerrar);
+
+  await enviar(puerto, [CABECERA, fila(1).replace('Carta 1', '"=HYPERLINK(""x"")"')].join('\r\n'));
+
+  assert.match(manaboxDe(correos[0]).content, /\r\n"'=HYPERLINK\(""x""\)",M19,/);
+});
+
+test('las notas avisan de quitar el csv del cliente antes de reenviar', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: veinteEuros });
+  t.after(cerrar);
+
+  await enviar(puerto, [CABECERA, fila(1)].join('\r\n'));
+
+  const notas = correos[0].attachments.find(({ filename }) => filename.startsWith('notas-'));
+  assert.match(notas.content, /Quita .*manabox-Ivan-Perez\.csv/);
+});

@@ -7,6 +7,7 @@ const {
 const { NOTAS_INTERNAS, APROVECHAR_CAJA, MANABOX } = require('./textos-correo');
 const { calcularPresupuesto } = require('./presupuesto');
 const { componerDesgloseCsv } = require('./desglose');
+const { copiarManaboxCsv } = require('./exportar-manabox');
 const { componerNotas, nombreDeFichero } = require('./notas');
 const { rangoDeCartas } = require('./lead-confirmado');
 const { lineaCodigoPostal, lugarCodigoPostal } = require('./codigo-postal');
@@ -60,12 +61,13 @@ const cuerpoTexto = ({ lead, mazo, presupuesto, rangoCartas, limites }) => [
   ...firmaTexto()
 ].join('\n');
 
-const notas = ({ lead, mazo, presupuesto, csv }) =>
+const notas = ({ lead, mazo, presupuesto, csv, manabox }) =>
   componerNotas({
     nombre: lead.nombre,
     direccion: lead.direccion,
     mensaje: lead.mensaje,
     csv,
+    manabox,
     asuntoCliente: MANABOX.asuntoCliente,
     lineas: [
       `${NOTAS_INTERNAS.correo} ${lead.email}`,
@@ -83,6 +85,8 @@ const notas = ({ lead, mazo, presupuesto, csv }) =>
 const componerCorreoMazo = ({ lead, mazo, cartas, entorno = process.env }) => {
   const presupuesto = calcularPresupuesto(cartas, entorno);
   const csv = `desglose-${nombreDeFichero(lead.nombre, 'presupuesto')}.csv`;
+  // Con un enlace no hace falta: el mazo se vuelve a descargar desde las notas.
+  const manabox = lead.csv ? `manabox-${nombreDeFichero(lead.nombre, 'cliente')}.csv` : null;
   const rangoCartas = rangoDeCartas(presupuesto.totalCartas);
   const partes = { lead, mazo, presupuesto, rangoCartas, limites: limitesPaquete(rangoCartas) };
 
@@ -98,12 +102,17 @@ const componerCorreoMazo = ({ lead, mazo, cartas, entorno = process.env }) => {
     text: cuerpoTexto(partes),
     html: envolver(cuerpoHtml(partes), 'correo-manabox-firma'),
     attachments: [
-      notas({ ...partes, csv }),
+      notas({ ...partes, csv, manabox }),
       {
         filename: csv,
         content: componerDesgloseCsv(cartas, entorno),
         contentType: 'text/csv; charset=utf-8'
-      }
+      },
+      ...(manabox ? [{
+        filename: manabox,
+        content: copiarManaboxCsv(lead.csv),
+        contentType: 'text/csv; charset=utf-8'
+      }] : [])
     ]
   };
 };

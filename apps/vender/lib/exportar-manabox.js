@@ -1,3 +1,5 @@
+const { lineas, partirFila } = require('./manabox-csv');
+
 // Las mismas columnas que exporta ManaBox, para que el fichero se importe de vuelta sin mapear nada.
 const CABECERAS = ['Name', 'Set code', 'Set name', 'Collector number', 'Foil', 'Rarity', 'Quantity', 'ManaBox ID', 'Scryfall ID', 'Purchase price', 'Misprint', 'Altered', 'Signed', 'Condition', 'Language', 'Proxy', 'Purchase price currency', 'Added'];
 
@@ -40,4 +42,9 @@ const componerManaboxCsv = (cartas, ahora) =>
     ]))
   ].join('\r\n');
 
-module.exports = { componerManaboxCsv };
+// El fichero que subio el cliente, con sus columnas tal cual: componerManaboxCsv perderia el
+// estado, el idioma y las etched. Pero lo escribe un desconocido, asi que cada celda se neutraliza.
+// Sin BOM, Excel abre el fichero en la codificacion del sistema y destroza las tildes.
+const copiarManaboxCsv = (texto) => '\uFEFF' + lineas(texto).map(partirFila).map(fila).join('\r\n');
+
+module.exports = { componerManaboxCsv, copiarManaboxCsv };

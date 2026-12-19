@@ -55,6 +55,8 @@ no está.
 
 **Qué hace la aplicación.** Valida el enlace, descarga el mazo, calcula la oferta por
 tramos y compone el correo con dos adjuntos: las notas y el desglose en csv.
+Si el cliente sube un csv en vez de un enlace, su fichero va como tercer adjunto para
+cargarlo en mtginvestor, y se quita antes de reenviar.
 
 **Asunto que llega.** `Presupuesto para <nombre>: <oferta> EUR`
 
