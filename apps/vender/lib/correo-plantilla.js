@@ -36,22 +36,31 @@ const lista = (puntos) =>
 const destacado = (contenido) =>
   `  <div style="background:#fff8e1;border:2px solid #f5901e;border-radius:8px;padding:24px;text-align:center;margin:0 0 24px;">\n${contenido}\n  </div>`;
 
+// Recibe los rangos de volumen del formulario (lib/lead.js). Quien no sabe cuantas tiene va
+// con la pequeña, que es la etiqueta normal.
+const tamanoPaquete = (rangoCartas) => (rangoCartas === 'mas-1000' ? 'grande' : 'pequeno');
+
+const limitesPaquete = (rangoCartas) => LIMITES_PAQUETE[tamanoPaquete(rangoCartas)];
+
+const introCaja = (rangoCartas) =>
+  tamanoPaquete(rangoCartas) === 'grande' ? APROVECHAR_CAJA.introGrande : APROVECHAR_CAJA.intro;
+
 // Cuando el cliente ya ha dejado su direccion, el correo no se la vuelve a pedir: habla de la
 // etiqueta como si viniese adjunta.
-const bloqueEtiqueta = () => [
+const bloqueEtiqueta = ({ peso, medidas }) => [
   parrafo(ETIQUETA.intro),
   lista(ETIQUETA.pasos),
   parrafo(ETIQUETA.seguimiento),
-  parrafo(ETIQUETA.limite(LIMITES_PAQUETE.peso, LIMITES_PAQUETE.medidas))
+  parrafo(ETIQUETA.limite(peso, medidas))
 ].join('\n\n');
 
-const bloqueEtiquetaTexto = () => [
+const bloqueEtiquetaTexto = ({ peso, medidas }) => [
   ETIQUETA.intro,
   ...ETIQUETA.pasos.map((p) => `  - ${p}`),
   '',
   ETIQUETA.seguimiento,
   '',
-  ETIQUETA.limiteTexto(LIMITES_PAQUETE.peso, LIMITES_PAQUETE.medidas)
+  ETIQUETA.limiteTexto(peso, medidas)
 ].join('\n');
 
 // Va detras de los pasos del envio en las dos vias y tanto si la etiqueta viaja adjunta como
@@ -65,18 +74,18 @@ const plazoEtiqueta = (conOferta = false) =>
 const plazoEtiquetaTexto = (conOferta = false) =>
   conOferta ? PLAZO_ETIQUETA.conOferta : PLAZO_ETIQUETA.etiqueta;
 
-const aprovecharCaja = (extras = '') =>
-  [APROVECHAR_CAJA.intro, extras].filter(Boolean).map(parrafo).join('\n\n');
+const aprovecharCaja = (rangoCartas, extras = '') =>
+  [introCaja(rangoCartas), extras].filter(Boolean).map(parrafo).join('\n\n');
 
-const aprovecharCajaTexto = (extras = '') =>
-  [APROVECHAR_CAJA.intro, extras].filter(Boolean).join('\n\n');
+const aprovecharCajaTexto = (rangoCartas, extras = '') =>
+  [introCaja(rangoCartas), extras].filter(Boolean).join('\n\n');
 
 const pedirDireccion = () => parrafo(PEDIR_DIRECCION.html);
 
 const pedirDireccionTexto = () => PEDIR_DIRECCION.texto;
 
 module.exports = {
-  envolver, escaparHtml, euros, parrafo, lista, destacado, firmaTexto,
+  envolver, escaparHtml, euros, parrafo, lista, destacado, firmaTexto, limitesPaquete,
   bloqueEtiqueta, bloqueEtiquetaTexto, plazoEtiqueta, plazoEtiquetaTexto,
   aprovecharCaja, aprovecharCajaTexto,
   pedirDireccion, pedirDireccionTexto

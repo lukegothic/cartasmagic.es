@@ -1,38 +1,38 @@
 const {
-  envolver, escaparHtml, parrafo, firmaTexto,
+  envolver, escaparHtml, parrafo, firmaTexto, limitesPaquete,
   bloqueEtiqueta, bloqueEtiquetaTexto, plazoEtiqueta, plazoEtiquetaTexto,
   aprovecharCaja, aprovecharCajaTexto,
   pedirDireccion, pedirDireccionTexto
 } = require('./correo-plantilla');
-const { NOTAS_INTERNAS, LIMITES_PAQUETE, PEDIR_DIRECCION, POSTAL } = require('./textos-correo');
+const { NOTAS_INTERNAS, PEDIR_DIRECCION, POSTAL } = require('./textos-correo');
 const { componerNotas } = require('./notas');
 const { lineaCodigoPostal, lugarCodigoPostal } = require('./codigo-postal');
 
-const cuerpoHtml = ({ nombre, direccion }) => [
+const cuerpoHtml = ({ nombre, direccion, rangoCartas, limites }) => [
   parrafo(POSTAL.saludo(escaparHtml(nombre))),
   parrafo(POSTAL.intro),
   parrafo(POSTAL.proceso),
-  direccion ? bloqueEtiqueta() : pedirDireccion(),
-  direccion ? '' : parrafo(PEDIR_DIRECCION.limite(LIMITES_PAQUETE.peso, LIMITES_PAQUETE.medidas)),
+  direccion ? bloqueEtiqueta(limites) : pedirDireccion(),
+  direccion ? '' : parrafo(PEDIR_DIRECCION.limite(limites.peso, limites.medidas)),
   plazoEtiqueta(),
-  aprovecharCaja()
+  aprovecharCaja(rangoCartas)
 ].filter(Boolean).join('\n\n');
 
-const cuerpoTexto = ({ nombre, direccion }) => [
+const cuerpoTexto = ({ nombre, direccion, rangoCartas, limites }) => [
   POSTAL.saludo(nombre),
   '',
   POSTAL.intro,
   '',
   POSTAL.proceso,
   '',
-  direccion ? bloqueEtiquetaTexto() : pedirDireccionTexto(),
+  direccion ? bloqueEtiquetaTexto(limites) : pedirDireccionTexto(),
   '',
   // Sin direccion el texto plano se quedaba sin los limites, que en html si van: el parrafo
   // siguiente habla del tamaño de la caja y necesita que este dicho antes.
-  ...(direccion ? [] : [PEDIR_DIRECCION.limite(LIMITES_PAQUETE.peso, LIMITES_PAQUETE.medidas), '']),
+  ...(direccion ? [] : [PEDIR_DIRECCION.limite(limites.peso, limites.medidas), '']),
   plazoEtiquetaTexto(),
   '',
-  aprovecharCajaTexto(),
+  aprovecharCajaTexto(rangoCartas),
   '',
   ...firmaTexto()
 ].join('\n');
@@ -58,12 +58,16 @@ const asunto = ({ nombre, volumen, codigoPostal, direccion }) =>
     conDireccion: Boolean(direccion)
   });
 
-const componerCorreoPostal = (datos) => ({
-  subject: asunto(datos),
-  replyTo: datos.email,
-  text: cuerpoTexto(datos),
-  html: envolver(cuerpoHtml(datos), 'correo-postal-firma'),
-  attachments: [notas(datos)]
-});
+const componerCorreoPostal = (datos) => {
+  const partes = { ...datos, limites: limitesPaquete(datos.rangoCartas) };
+
+  return {
+    subject: asunto(datos),
+    replyTo: datos.email,
+    text: cuerpoTexto(partes),
+    html: envolver(cuerpoHtml(partes), 'correo-postal-firma'),
+    attachments: [notas(datos)]
+  };
+};
 
 module.exports = { componerCorreoPostal };

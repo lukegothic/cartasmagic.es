@@ -51,7 +51,7 @@ const validarLead = (body) => {
 };
 
 const componerCorreo = ({ nombre, email, mensaje, volumen, codigoPostal, direccion }) =>
-  componerCorreoPostal({ nombre, email, mensaje, codigoPostal, direccion, volumen: VOLUMENES[volumen] });
+  componerCorreoPostal({ nombre, email, mensaje, codigoPostal, direccion, volumen: VOLUMENES[volumen], rangoCartas: volumen });
 
 const validarLeadMazo = (body) => {
   const nombre = limpiar(body.nombre, 100);

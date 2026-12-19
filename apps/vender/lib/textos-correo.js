@@ -49,7 +49,11 @@ const NOTAS_INTERNAS = {
   sinMensaje: '(nada)'
 };
 
-const LIMITES_PAQUETE = { peso: '2 kg', medidas: '30 x 20 x 20 cm' };
+// La pequeña da para unas 1.000 cartas. Por encima hace falta la grande.
+const LIMITES_PAQUETE = {
+  pequeno: { peso: '2 kg', medidas: '30 x 20 x 20 cm' },
+  grande: { peso: '5 kg', medidas: '30 x 20 x 25 cm' }
+};
 
 // Packlink solo deja cancelar un envio dentro de los 15 dias siguientes a contratarlo. Los 5
 // que se anuncian son un margen nuestro dentro de esa ventana: dejan diez dias para tramitar
@@ -71,6 +75,8 @@ const APROVECHAR_CAJA = {
   // Las 1.000 cartas no son un limite como el peso o las medidas, que los mide Correos: son
   // una estimacion y solo sirven para persuadir, por eso no salen de LIMITES_PAQUETE.
   intro: 'En una caja de ese tamaño caben unas 1.000 cartas, y sale mejor mandarla llena: cuantas más cartas valoremos de una vez, más alta es la oferta. Merece la pena revisar cajas y carpetas antes de cerrarla, sobre todo si aparecen cartas raras, foils o cartas de ediciones antiguas, que son las que más aumentan la valoración.',
+  // Sin la cuenta de cartas, que es de la caja pequeña.
+  introGrande: 'La caja sale mejor mandarla llena: cuantas más cartas valoremos de una vez, más alta es la oferta. Merece la pena revisar cajas y carpetas antes de cerrarla, sobre todo si aparecen cartas raras, foils o cartas de ediciones antiguas, que son las que más aumentan la valoración.',
   // El precio de ManaBox sale de una lista cerrada, asi que hay que decir de antemano que lo
   // que llegue de mas no va de regalo.
   extras: 'Si metes cartas que no estaban en la lista, las valoramos aparte y te sumamos lo que salga a la oferta.'
