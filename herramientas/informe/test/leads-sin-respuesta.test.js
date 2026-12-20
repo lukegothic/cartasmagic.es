@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { leadsSinRespuesta, seccionSinRespuesta, aMensaje } = require('../lib/leads-sin-respuesta');
+const { leadsSinRespuesta, seccionSinRespuesta, resumenSinRespuesta, aMensaje } = require('../lib/leads-sin-respuesta');
 
 const PROPIAS = ['yo@gmail.com'];
 const DE_LA_WEB = ['valoracion@vender.es', 'contacto@vender.es'];
@@ -144,4 +144,38 @@ test('los correos automaticos a la web no son leads', () => {
     { ...correoDirecto({ vendedor: 'avisos@tienda.es' }), responderA: 'noreply@tienda.es' }
   ];
   assert.deepEqual(pendientes(automaticos), []);
+});
+
+// Paco escribio lo mismo desde Hotmail y desde Gmail, se le contesto al Gmail y el Hotmail
+// salio 19 dias como lead perdido con la venta ya cerrada.
+test('contestar a una direccion cubre las otras desde las que escribio la misma persona', () => {
+  const mensajes = [
+    correoDirecto({ vendedor: 'paco@hotmail.com', nombre: 'Paco Aguilar', horas: 100 }),
+    correoDirecto({ vendedor: 'paco@gmail.com', nombre: 'paco  aguilar', horas: 99, enBandeja: false }),
+    respuesta({ vendedor: 'paco@gmail.com', horas: 90 })
+  ];
+  assert.deepEqual(pendientes(mensajes), []);
+});
+
+test('un correo posterior a la respuesta sigue pendiente aunque venga de otra direccion', () => {
+  const lista = pendientes([
+    correoDirecto({ vendedor: 'paco@gmail.com', nombre: 'Paco Aguilar', horas: 100 }),
+    respuesta({ vendedor: 'paco@gmail.com', horas: 90 }),
+    correoDirecto({ vendedor: 'paco@hotmail.com', nombre: 'Paco Aguilar', horas: 80 })
+  ]);
+  assert.equal(lista.length, 1);
+});
+
+test('un nombre de pila solo no basta para dar dos direcciones por la misma persona', () => {
+  const lista = pendientes([
+    correoDirecto({ vendedor: 'paco@hotmail.com', nombre: 'Paco', horas: 100 }),
+    correoDirecto({ vendedor: 'paco@gmail.com', nombre: 'Paco', horas: 99 }),
+    respuesta({ vendedor: 'paco@gmail.com', horas: 90 })
+  ]);
+  assert.equal(lista.length, 1);
+});
+
+test('el asunto concuerda con el numero de leads', () => {
+  assert.equal(resumenSinRespuesta(1), '1 lead sin respuesta');
+  assert.equal(resumenSinRespuesta(3), '3 leads sin respuesta');
 });

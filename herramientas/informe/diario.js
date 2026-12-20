@@ -9,7 +9,7 @@ const { ultimoCambioGit } = require('./lib/git');
 const { enviar } = require('./lib/correo');
 const { componerMarkdown } = require('./lib/markdown');
 const { configuracionBuzon, leerMensajes } = require('./lib/buzon');
-const { leadsSinRespuesta, seccionSinRespuesta } = require('./lib/leads-sin-respuesta');
+const { leadsSinRespuesta, seccionSinRespuesta, resumenSinRespuesta } = require('./lib/leads-sin-respuesta');
 const { seccion } = require('./lib/formato');
 
 const VENTANA_KEYWORDS = 90;
@@ -122,7 +122,7 @@ const principal = async () => {
 
   await enviar({
     // El numero va en el asunto para verlo en el movil sin abrir el adjunto.
-    asunto: `Informe analitica ${ventana.hasta}${sinRespuesta.total ? ` - ${sinRespuesta.total} leads sin respuesta` : ''}`,
+    asunto: `Informe analitica ${ventana.hasta}${sinRespuesta.total ? ` - ${resumenSinRespuesta(sinRespuesta.total)}` : ''}`,
     texto: `Informe de analitica del ${ventana.hasta}.`,
     adjuntos: [{ nombre: `informe-${ventana.hasta}.md`, contenido: markdown }]
   });

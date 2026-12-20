@@ -53,6 +53,30 @@ const entrada = (mensaje, esPropia, esDeLaWeb) => {
 const respondidos = (mensaje, esPropia) =>
   esPropia(minusculas(mensaje.de)) ? mensaje.para.map(minusculas).filter((a) => !esPropia(a)) : [];
 
+// Un vendedor puede escribir lo mismo desde dos cuentas y recibir respuesta solo en una. Se
+// le reconoce por el nombre completo: con una sola palabra, dos Pacos distintos se taparian.
+const nombreCompleto = (nombre) => {
+  const palabras = minusculas(nombre).split(/\s+/);
+  return palabras.length > 1 ? palabras.join(' ') : null;
+};
+
+// Cada direccion con todas las que usan su mismo nombre. Mira tambien los correos archivados:
+// archivar la conversacion contestada no puede devolver la otra a la lista.
+const direccionesPorPersona = (mensajes, esPropia) => {
+  const porNombre = new Map();
+  mensajes.forEach(({ de, nombreDe }) => {
+    const nombre = nombreCompleto(nombreDe);
+    if (!nombre || esPropia(minusculas(de))) return;
+    porNombre.set(nombre, (porNombre.get(nombre) ?? new Set()).add(minusculas(de)));
+  });
+
+  const porDireccion = new Map();
+  porNombre.forEach((grupo) =>
+    grupo.forEach((direccion) => porDireccion.set(direccion, new Set([...(porDireccion.get(direccion) ?? []), ...grupo])))
+  );
+  return porDireccion;
+};
+
 // propias son todas las direcciones desde las que se contesta, el buzon personal incluido.
 // deLaWeb son las que publica la web, las unicas a las que escribe un vendedor.
 const leadsSinRespuesta = ({ mensajes, propias, deLaWeb, ahora, horas = HORAS_MAXIMAS }) => {
@@ -63,6 +87,7 @@ const leadsSinRespuesta = ({ mensajes, propias, deLaWeb, ahora, horas = HORAS_MA
 
   const ultimaRespuesta = new Map();
   const entradas = new Map();
+  const mismaPersona = direccionesPorPersona(mensajes, esPropia);
 
   mensajes.forEach((mensaje) => {
     respondidos(mensaje, esPropia).forEach((contacto) => {
@@ -76,7 +101,8 @@ const leadsSinRespuesta = ({ mensajes, propias, deLaWeb, ahora, horas = HORAS_MA
 
   return [...entradas.entries()]
     .map(([contacto, lista]) => {
-      const respondido = ultimaRespuesta.get(contacto) ?? new Date(0);
+      const respuestas = [...(mismaPersona.get(contacto) ?? [contacto])].map((d) => ultimaRespuesta.get(d) ?? 0);
+      const respondido = new Date(Math.max(...respuestas));
       const sinContestar = lista
         .filter(({ mensaje }) => mensaje.fecha > respondido)
         .sort((a, b) => a.mensaje.fecha - b.mensaje.fecha);
@@ -104,6 +130,8 @@ const leadsSinRespuesta = ({ mensajes, propias, deLaWeb, ahora, horas = HORAS_MA
 
 const describir = ({ asunto, nombre }) => (nombre ? `${asunto} (${nombre})` : asunto);
 
+const resumenSinRespuesta = (total) => `${total} ${total === 1 ? 'lead' : 'leads'} sin respuesta`;
+
 const seccionSinRespuesta = (pendientes) => {
   if (!pendientes.length) return null;
 
@@ -120,4 +148,4 @@ const seccionSinRespuesta = (pendientes) => {
   ].join('\n');
 };
 
-module.exports = { leadsSinRespuesta, seccionSinRespuesta, aMensaje };
+module.exports = { leadsSinRespuesta, seccionSinRespuesta, resumenSinRespuesta, aMensaje };

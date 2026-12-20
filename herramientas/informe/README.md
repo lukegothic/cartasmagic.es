@@ -235,6 +235,7 @@ de callarse.
 Cuenta como lead el aviso de cada formulario y cualquier correo que llegue a
 `valoracion@` o `contacto@` (se cambian con `LEADS_DIRECCIONES_WEB`, separadas por comas).
 Queda contestado en cuanto sale un correo a esa persona desde cualquier dirección propia.
+Si escribe desde dos cuentas con el mismo nombre completo, contestar a una vale para las dos.
 Archivar el hilo lo quita de la lista: es la forma de descartar un lead sin contestarlo.
 
 ## El adjunto del correo
