@@ -53,7 +53,8 @@ const detectarGeo = (consulta) => {
   return PROVINCIAS.find((p) => contienePalabra(texto, p)) || null;
 };
 
-const agruparGeo = (filas) => {
+// paginas are the declared ones: a zone already in some page's keywords has its page.
+const agruparGeo = (filas, paginas = []) => {
   const zonas = new Map();
 
   for (const { claves, impresiones, clics, posicion } of filas) {
@@ -69,8 +70,13 @@ const agruparGeo = (filas) => {
   }
 
   const cabecera = impresionesCabecera(filas);
+  const zonasConPagina = new Set(paginas.flatMap(({ keywords }) => keywords.map(detectarGeo)));
   return [...zonas.values()]
-    .map((z) => ({ ...z, merecePagina: cabecera > 0 && z.impresiones >= cabecera * PROPORCION_PARA_PAGINA }))
+    .map((z) => {
+      const tienePagina = zonasConPagina.has(z.zona);
+      const llega = cabecera > 0 && z.impresiones >= cabecera * PROPORCION_PARA_PAGINA;
+      return { ...z, tienePagina, merecePagina: llega && !tienePagina };
+    })
     .sort((a, b) => b.impresiones - a.impresiones);
 };
 

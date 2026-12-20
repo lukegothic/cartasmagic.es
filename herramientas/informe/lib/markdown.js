@@ -90,22 +90,22 @@ const seccionAlarmas = (alarmas) =>
     .map(({ dominio, etiqueta }) => `- ${dominio}: ${etiqueta} tiene mas eventos que el paso anterior`)
     .join('\n');
 
-const seccionGeo = (consultas) => {
-  const zonas = agruparGeo(consultas);
+const seccionGeo = (consultas, paginas) => {
+  const zonas = agruparGeo(consultas, paginas);
   if (!zonas.length) return '## Intencion local\n\n_Ninguna consulta menciona una zona._';
 
-  const filas = zonas.map(({ zona, impresiones, clics, consultas: cs, merecePagina }) => [
+  const filas = zonas.map(({ zona, impresiones, clics, consultas: cs, merecePagina, tienePagina }) => [
     zona,
     numero(impresiones),
     numero(clics),
     cs.length,
-    merecePagina ? 'si' : 'no'
+    tienePagina ? 'ya tiene' : merecePagina ? 'si' : 'no'
   ]);
 
   const conPagina = zonas.filter(({ merecePagina }) => merecePagina);
   const veredicto = conPagina.length
     ? `Zonas con volumen para una pagina propia: ${conPagina.map(({ zona }) => zona).join(', ')}.`
-    : `Ninguna zona llega al ${porcentaje(PROPORCION_PARA_PAGINA)} de las impresiones de la ` +
+    : `Ninguna zona sin pagina llega al ${porcentaje(PROPORCION_PARA_PAGINA)} de las impresiones de la ` +
       'consulta principal, que es el minimo para que una pagina propia se sostenga. Una pagina ' +
       'por provincia serian 52 paginas casi iguales compitiendo entre ellas, que es lo que ' +
       'Google penaliza como doorway pages. Lo que si cabe es mencionar las zonas con demanda ' +
@@ -254,7 +254,7 @@ const componerMarkdown = ({ ventana, indice, acciones, descartes, vigilancia, ha
     '',
     seccionVigilancia(vigilancia),
     '',
-    seccionGeo(consultas),
+    seccionGeo(consultas, indice.paginas),
     '',
     seccionHuecos(hallazgos.sinDuenno),
     '',

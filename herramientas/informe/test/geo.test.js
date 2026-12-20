@@ -71,3 +71,14 @@ test('without a head query to compare against no zone deserves a page', () => {
 
   assert.equal(madrid.merecePagina, false);
 });
+
+test('a zone whose page already exists is not proposed again', () => {
+  const filas = [
+    { claves: ['vender cartas magic'], impresiones: 350, clics: 25, posicion: 10.3 },
+    { claves: ['vender cartas magic madrid'], impresiones: 24, clics: 1, posicion: 10.1 }
+  ];
+  const [madrid] = agruparGeo(filas, [{ keywords: ['vender cartas magic madrid'] }]);
+
+  assert.equal(madrid.tienePagina, true);
+  assert.equal(madrid.merecePagina, false);
+});
