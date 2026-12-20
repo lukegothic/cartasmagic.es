@@ -146,7 +146,8 @@ const PORTADA = {
   },
   faqTitulo: 'Preguntas frecuentes',
   notaSinCompromiso: 'Pedirla no te obliga a vender. Si el precio no te encaja, se te devuelve todo.',
-  enlaceComparativa: 'Antes de decidir: las cuatro formas de vender cartas Magic en España'
+  enlaceComparativa: 'Antes de decidir: las cuatro formas de vender cartas Magic en España',
+  enlaceMadrid: 'Cómo vender tus cartas Magic desde Madrid'
 };
 
 // Etiquetas y textos de los dos formularios. Los campos comunes no se duplican: la vista
@@ -342,6 +343,52 @@ const COMPARATIVA = {
 // Al tocar la lista, revisar test/hotlist.test.js: comprueba que la carta sin cifra se
 // anuncia sin prometer precio, que la que la lleva entra en el marcado, que no se repite
 // una carta en el mismo estado y que la fecha sigue puesta.
+// No hay tienda en Madrid y se dice arriba del todo: quien busca con el nombre de la ciudad
+// espera una direccion a la que ir.
+const MADRID = {
+  h1: 'Vender cartas Magic en Madrid',
+  intro: [
+    'Compramos colecciones enteras de Magic a gente de Madrid, de la capital y del resto de la comunidad. No tenemos tienda en Madrid: estamos en Navarra y las cartas viajan por Correos con una etiqueta que pagamos nosotros.',
+    'Para ti son dos gestiones: rellenar un formulario y dejar la caja en una oficina de Correos. Un día laborable después de que llegue tienes un precio definitivo por el lote entero y, si lo aceptas, cobras por transferencia en 24 horas.'
+  ],
+  llamada: 'Pedir la etiqueta de envío',
+  notaLlamada: 'Se tarda un minuto y no te obliga a vender',
+  opciones: {
+    titulo: 'En persona o por Correos',
+    puntos: [
+      { destacado: 'En una tienda de Madrid.', resto: 'En Madrid hay tiendas que compran cartas Magic, y es la mejor opción si quieres tratar con alguien cara a cara. Antes de cargar con la caja, pregunta si compran colecciones enteras o solo algunas cartas, en qué estado las aceptan y si pagan en dinero o en vales.' },
+      { destacado: 'A un particular.', resto: 'En una ciudad tan grande es más fácil encontrar comprador y quedar en mano. A cambio te tocan las fotos, los mensajes y quien regatea cuando ya habíais quedado.' },
+      { destacado: 'A nosotros, por Correos.', resto: 'Compramos la colección tal como está, en cualquier idioma y en cualquier estado, sin que ordenes ni listes nada. Lo que no hay es trato en persona: todo se hace por correo electrónico.' }
+    ],
+    enlace: 'Las cuatro formas de vender cartas Magic en España, comparadas'
+  },
+  testimoniosTitulo: 'Una colección que nos llegó desde Madrid',
+  proceso: {
+    titulo: 'Cómo se envía la colección desde Madrid',
+    pasos: [
+      { destacado: 'Rellenas el formulario.', resto: 'Nombre, correo y cuántas cartas son, más o menos. Si dejas también la dirección, la etiqueta te llega en el primer correo.' },
+      { destacado: 'Preparas la caja.', resto: 'Hasta 2 kg y 30x20x20 cm, que son unas 1.000 cartas. Si tienes más, avisa antes y te preparamos otra etiqueta.' },
+      { destacado: 'La dejas en cualquier oficina de Correos.', resto: 'No hace falta imprimir la etiqueta, la enseñas en el móvil. Caduca a los 5 días.' },
+      { destacado: 'Recibes el precio y decides.', resto: 'Si aceptas, cobras por transferencia en 24 horas. Si rechazas, se te devuelve todo y la devolución cuesta 10 €.' }
+    ]
+  },
+  faqTitulo: 'Preguntas de quien vende desde Madrid',
+  faq: [
+    {
+      q: '¿Puedo llevaros las cartas en mano?',
+      a: 'No. No tenemos local en Madrid ni atendemos en persona. La colección se manda por Correos y el envío de ida lo pagamos nosotros.'
+    },
+    {
+      q: '¿Pagáis menos por estar fuera de Madrid?',
+      a: 'No. El precio sale de Cardmarket y del estado de las cartas, y es el mismo desde cualquier provincia.'
+    },
+    {
+      q: '¿Puedo saber el precio antes de enviar nada?',
+      a: 'Sí, si tienes la colección en ManaBox. Con el enlace de la lista o el CSV te mandamos un presupuesto por correo. Sin esa lista, el precio se da con las cartas delante.'
+    }
+  ]
+};
+
 const HOTLIST = {
   h1: 'Qué cartas Magic buscamos ahora y a cuánto las pagamos',
   intro: 'Estas son las cartas que más nos hacen falta ahora mismo, con la cifra que pagamos por cada una. No hace falta que tengas la colección entera: si tienes alguna de estas sueltas, también las compramos. El envío lo seguimos pagando nosotros.',
@@ -457,5 +504,5 @@ const ERROR_GENERICO = 'No se ha podido completar la operación. Prueba otra vez
 
 module.exports = {
   MARCA, PIE, AVISO_COOKIES, NAVIDAD, PROCESO_FAQ, PORTADA, FORMULARIO, ENVIANDO, VALORACION, MANABOX,
-  ATAJO_MANABOX, COMPARATIVA, HOTLIST, AVISO_LEGAL, CONTACTO, PRIVADA, ERRORES, ERROR_GENERICO
+  ATAJO_MANABOX, COMPARATIVA, MADRID, HOTLIST, AVISO_LEGAL, CONTACTO, PRIVADA, ERRORES, ERROR_GENERICO
 };

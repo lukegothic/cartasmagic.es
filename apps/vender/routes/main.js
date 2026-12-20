@@ -80,6 +80,16 @@ module.exports = (app) => {
     });
   });
 
+  app.get('/vender-cartas-magic-madrid', (req, res) => {
+    res.render('vender-cartas-magic-madrid', {
+      ...meta.MADRID,
+      ld_json: meta.madridLdJson(),
+      textos,
+      testimonios: textos.PORTADA.testimonios.lista.filter(({ ciudad }) => ciudad === 'Madrid'),
+      faq: textos.MADRID.faq
+    });
+  });
+
   const vistaValoracion = (res, extra = {}) =>
     res.render('valoracion-cartas-magic', conMensaje({
       ...meta.VALORACION,

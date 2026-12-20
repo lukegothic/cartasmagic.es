@@ -1,0 +1,12 @@
+<figure class="testimonio">
+    <img class="testimonio-carta" src="<%= testimonio.cartaTop.foto %>" alt="<%= testimonio.cartaTop.alt %>" width="146" height="204" loading="lazy">
+    <div>
+        <blockquote><p><%= testimonio.cita %></p></blockquote>
+        <figcaption><strong><%= testimonio.nombre %></strong>, <%= testimonio.ciudad %> &middot; <%= testimonio.fecha %></figcaption>
+        <ul class="testimonio-datos">
+            <li><%= textos.PORTADA.testimonios.etiquetaCartas %> <%= testimonio.cartas %></li>
+            <li><%= textos.PORTADA.testimonios.etiquetaPagado %> <%= testimonio.pagado %></li>
+            <li><%= textos.PORTADA.testimonios.etiquetaCartaTop %> <%= testimonio.cartaTop.nombre %></li>
+        </ul>
+    </div>
+</figure>

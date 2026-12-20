@@ -1,0 +1,38 @@
+<div class="main-container">
+    <h1><%= textos.MADRID.h1 %></h1>
+    <% textos.MADRID.intro.forEach((parrafo) => { %>
+    <p><%= parrafo %></p>
+    <% }) %>
+    <p class="center-text"><a href="/valoracion-cartas-magic" class="btn-mythic"><%= textos.MADRID.llamada %></a></p>
+    <p class="center-text text-muted"><%= textos.MADRID.notaLlamada %></p>
+
+    <h2><%= textos.MADRID.opciones.titulo %></h2>
+    <% textos.MADRID.opciones.puntos.forEach(({ destacado, resto }) => { %>
+    <p><strong><%= destacado %></strong> <%= resto %></p>
+    <% }) %>
+    <p><a href="/como-vender-cartas-magic" class="link-mythic"><%= textos.MADRID.opciones.enlace %></a></p>
+
+    <% if (testimonios.length) { %>
+    <h2><%= textos.MADRID.testimoniosTitulo %></h2>
+    <% testimonios.forEach((testimonio) => { %>
+    <%- include('partials/testimonio', { testimonio }) %>
+    <% }) %>
+    <p class="text-muted"><%= textos.PORTADA.testimonios.nota %></p>
+    <% } %>
+
+    <h2><%= textos.MADRID.proceso.titulo %></h2>
+    <ol class="plain-list">
+        <% textos.MADRID.proceso.pasos.forEach(({ destacado, resto }) => { %>
+        <li><strong><%= destacado %></strong> <%= resto %></li>
+        <% }) %>
+    </ol>
+
+    <h2><%= textos.MADRID.faqTitulo %></h2>
+    <% faq.forEach(({ q, a }) => { %>
+    <h3><%= q %></h3>
+    <p><%= a %></p>
+    <% }) %>
+
+    <p class="center-text"><a href="/valoracion-cartas-magic" class="btn-mythic"><%= textos.MADRID.llamada %></a></p>
+    <p class="center-text text-muted"><%= textos.MADRID.notaLlamada %></p>
+</div>

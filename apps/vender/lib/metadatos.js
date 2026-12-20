@@ -2,7 +2,7 @@
 // visitante. Separado de textos.js a proposito, porque se edita por otros motivos y con
 // otro criterio (longitud, keywords) que la copy de la interfaz.
 
-const { PROCESO_FAQ } = require('./textos');
+const { PROCESO_FAQ, MADRID: { faq: MADRID_FAQ } } = require('./textos');
 const { ACTUALIZADA, COTIZADAS } = require('./hotlist-cartas');
 
 const DOMINIO = 'https://vendercartasmagic.es';
@@ -81,6 +81,30 @@ const comparativaLdJson = () =>
       { '@type': 'HowToStep', position: 5, name: 'Cobra', text: 'Si aceptas, cobras por transferencia en 24 horas.' }
     ]
   });
+
+const MADRID = {
+  title: 'Vender cartas Magic en Madrid con envío pagado | VenderCartasMagic',
+  description: 'Vende tu colección de cartas Magic desde Madrid sin listarla ni quedar con nadie. Etiqueta de Correos pagada, precio en un día laborable y transferencia en 24 horas.',
+  keywords: 'vender cartas magic madrid, donde vender cartas magic madrid, vender coleccion magic madrid',
+  canonical: `${DOMINIO}/vender-cartas-magic-madrid`,
+  og_title: 'Vender cartas Magic en Madrid con envío pagado',
+  og_description: 'Etiqueta de Correos pagada, precio definitivo en un día laborable y cobro por transferencia.',
+  og_url: `${DOMINIO}/vender-cartas-magic-madrid`
+};
+
+// Service con zona y no LocalBusiness: no hay local en Madrid y declararlo seria mentir.
+const madridLdJson = () =>
+  grafo(
+    {
+      '@type': 'Service',
+      name: 'Compra de colecciones de cartas Magic en Madrid',
+      url: `${DOMINIO}/vender-cartas-magic-madrid`,
+      provider: { '@id': 'https://vendercartasmagic.es/#negocio' },
+      areaServed: { '@type': 'AdministrativeArea', name: 'Comunidad de Madrid' },
+      serviceType: 'Compra de colecciones de cartas coleccionables'
+    },
+    faqSchema(MADRID_FAQ)
+  );
 
 const VALORACION = {
   title: 'Cuánto vale mi colección de cartas Magic | Valoración en 24 horas',
@@ -215,6 +239,7 @@ const PRIVADA = {
 module.exports = {
   INDEX, indexLdJson,
   COMPARATIVA, comparativaLdJson,
+  MADRID, madridLdJson,
   VALORACION, valoracionLdJson,
   MANABOX, manaboxLdJson,
   HOTLIST, hotlistLdJson,

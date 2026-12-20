@@ -49,6 +49,7 @@ a quién.
 - donde vender cartas magic, como vender cartas magic
 - vender cartas magic online, vender cartas magic españa
 - cuanto valen mis cartas magic, valoracion cartas magic
+- vender cartas magic madrid, la única zona con página propia (diciembre de 2026)
 
 El posesivo marca la frontera: "valor cartas magic" es del hub, "cuanto valen **mis**
 cartas magic" es de vender, porque quien lo escribe ya tiene una colección y quiere
