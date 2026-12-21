@@ -1,5 +1,7 @@
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
+const textos = require('./lib/textos');
+const meta = require('./lib/metadatos');
 const app = express();
 const port = process.env.PORT || process.argv[2] || 3000;
 
@@ -7,6 +9,19 @@ const port = process.env.PORT || process.argv[2] || 3000;
 app.set('view engine', 'ejs');
 app.set('views', 'views');
 app.use(expressLayouts);
+
+// Sin Content-Security-Policy todavia: los formularios y la medicion del embudo van en
+// scripts en linea, y una CSP que los deje pasar con 'unsafe-inline' no protege de nada.
+// Llegara cuando esos scripts se muevan a ficheros de public/. Va antes que static para
+// que los ficheros servidos tambien lleven las cabeceras.
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'DENY'
+  });
+  next();
+});
 
 // El csv de ManaBox viaja en el formulario y una coleccion de 2.000 cartas ya pasa de los
 // 100 kb por defecto. Se amplia solo en esa ruta. Va antes que el general porque el primero
@@ -32,7 +47,12 @@ app.get('/health', (req, res) => {
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).send('Something broke!');
+  res.status(500).render('error', {
+    ...meta.ERROR_SERVIDOR,
+    noindex: true,
+    ld_json: '{}',
+    textos
+  });
 });
 
 app.listen(port, () => {

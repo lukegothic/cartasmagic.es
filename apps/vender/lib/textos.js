@@ -452,6 +452,13 @@ const CONTACTO = {
   llamada: 'Valorar mi colección'
 };
 
+const ERROR_SERVIDOR = {
+  h1: 'Algo ha fallado',
+  texto: 'El fallo es nuestro. Prueba otra vez dentro de un rato o escribe a',
+  correo: 'contacto@vendercartasmagic.es',
+  llamada: 'Valorar mi colección'
+};
+
 // El texto de cada error de validacion. La vista solo pide el mensaje por su codigo, asi
 // que anadir una validacion nueva no obliga a tocar cada formulario. La funcion que los
 // resuelve vive en mensajes-error.js.
@@ -510,5 +517,5 @@ const ERROR_GENERICO = 'No se ha podido completar la operación. Prueba otra vez
 
 module.exports = {
   MARCA, PIE, AVISO_COOKIES, NAVIDAD, PROCESO_FAQ, PORTADA, FORMULARIO, ENVIANDO, VALORACION, MANABOX,
-  ATAJO_MANABOX, COMPARATIVA, MADRID, HOTLIST, AVISO_LEGAL, CONTACTO, PRIVADA, ERRORES, ERROR_GENERICO
+  ATAJO_MANABOX, COMPARATIVA, MADRID, HOTLIST, AVISO_LEGAL, CONTACTO, ERROR_SERVIDOR, PRIVADA, ERRORES, ERROR_GENERICO
 };

@@ -223,6 +223,18 @@ const contactoLdJson = () =>
     }
   });
 
+// Se pinta con noindex y en cualquier URL, asi que como la privada solo lleva lo que el
+// layout exige.
+const ERROR_SERVIDOR = {
+  title: 'Algo ha fallado | VenderCartasMagic.es',
+  description: '',
+  keywords: '',
+  canonical: `${DOMINIO}/`,
+  og_title: 'Algo ha fallado',
+  og_description: '',
+  og_url: `${DOMINIO}/`
+};
+
 // Pagina interna: no se indexa, no esta en el sitemap y nadie llega a ella desde fuera, asi
 // que no lleva ni description trabajada ni og ni schema.org. Solo lo que el layout exige
 // para pintarse sin romperse.
@@ -245,5 +257,6 @@ module.exports = {
   HOTLIST, hotlistLdJson,
   AVISO_LEGAL, avisoLegalLdJson,
   CONTACTO, contactoLdJson,
+  ERROR_SERVIDOR,
   PRIVADA
 };
