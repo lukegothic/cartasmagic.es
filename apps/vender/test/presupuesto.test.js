@@ -9,7 +9,7 @@ const carta = (precio, cantidad = 1, extra = {}) => ({
 
 const tramoDe = (precio) => calcularPresupuesto([carta(precio)]).tramos.find((t) => t.cartas > 0).id;
 
-// Todas las cartas se valoran como EX, que paga el 85 % de su precio de Cardmarket.
+// Una carta sin estado ni idioma se valora como inglesa en EX, que paga el 85 % de su precio de Cardmarket.
 test('cada tramo aplica su porcentaje sobre el precio en EX', () => {
   assert.equal(calcularPresupuesto([carta(100)]).ofertaCartas, 59.5);
   assert.equal(calcularPresupuesto([carta(10)]).ofertaCartas, 5.1);
@@ -44,15 +44,55 @@ test('los limites de tramo caen en el tramo alto', () => {
 
 test('la cantidad multiplica valor y oferta', () => {
   const r = calcularPresupuesto([carta(100, 3)]);
-  assert.equal(r.valorMercado, 300);
+  assert.equal(r.valorMercado, 255);
   assert.equal(r.ofertaCartas, 178.5);
+});
+
+// Los factores son los de mtginvestor, que es donde se confirma la oferta al llegar el paquete.
+// Si aqui fueran otros, el cliente leeria una cifra y cobraria otra.
+test('una carta en otro idioma se rebaja con el factor de su idioma', () => {
+  assert.equal(calcularPresupuesto([carta(100, 1, { idioma: 'es' })]).ofertaCartas, 47.6);
+  assert.equal(calcularPresupuesto([carta(100, 1, { idioma: 'ja' })]).ofertaCartas, 35.7);
+  assert.equal(calcularPresupuesto([carta(100, 1, { idioma: 'zh_cn' })]).ofertaCartas, 35.7);
+  assert.equal(calcularPresupuesto([carta(100, 1, { idioma: 'en' })]).ofertaCartas, 59.5);
+});
+
+test('un idioma desconocido o sin indicar se valora como ingles', () => {
+  assert.equal(calcularPresupuesto([carta(100, 1, { idioma: 'xx' })]).ofertaCartas, 59.5);
+  assert.equal(calcularPresupuesto([carta(100, 1, { idioma: '' })]).ofertaCartas, 59.5);
+});
+
+// ManaBox apunta near_mint a todo lo que escanea sin que nadie lo haya mirado.
+test('la carta mint o near mint se valora como EX', () => {
+  assert.equal(calcularPresupuesto([carta(100, 1, { estado: 'NM' })]).ofertaCartas, 59.5);
+  assert.equal(calcularPresupuesto([carta(100, 1, { estado: 'MT' })]).ofertaCartas, 59.5);
+});
+
+test('la carta peor que EX se rebaja con el factor de su estado', () => {
+  assert.equal(calcularPresupuesto([carta(100, 1, { estado: 'GD' })]).ofertaCartas, 49);
+  assert.equal(calcularPresupuesto([carta(100, 1, { estado: 'LP' })]).ofertaCartas, 38.5);
+  assert.equal(calcularPresupuesto([carta(100, 1, { estado: 'PL' })]).ofertaCartas, 28);
+  assert.equal(calcularPresupuesto([carta(100, 1, { estado: 'PO' })]).ofertaCartas, 17.5);
+});
+
+test('el valor de mercado ya lleva el estado y el idioma', () => {
+  assert.equal(calcularPresupuesto([carta(100, 2, { idioma: 'de', estado: 'GD' })]).valorMercado, 112);
+});
+
+test('el tramo sale del precio sin rebajar por idioma', () => {
+  const r = calcularPresupuesto([carta(21, 1, { idioma: 'ja' })]);
+  assert.equal(r.tramos.find((t) => t.cartas > 0).id, 'premium');
+});
+
+test('el bulk se paga igual en cualquier idioma y estado', () => {
+  assert.equal(calcularPresupuesto([carta(0.02, 100, { rareza: 'Common', idioma: 'ja', estado: 'PO' })]).ofertaCartas, 0.3);
 });
 
 test('el total suma todas las cartas y redondea a dos decimales', () => {
   const r = calcularPresupuesto([
     carta(100), carta(10), carta(2), carta(0.6), carta(0.02, 50, { rareza: 'Common' })
   ]);
-  assert.equal(r.valorMercado, 113.6);
+  assert.equal(r.valorMercado, 96.56);
   assert.equal(r.ofertaCartas, 65.23);
   assert.equal(r.totalCartas, 54);
 });
@@ -79,7 +119,7 @@ test('informa del desglose por tramo', () => {
   const r = calcularPresupuesto([carta(100, 2), carta(0.02, 10, { rareza: 'Common' })]);
   const premium = r.tramos.find((t) => t.id === 'premium');
   assert.equal(premium.cartas, 2);
-  assert.equal(premium.valorMercado, 200);
+  assert.equal(premium.valorMercado, 170);
   assert.equal(premium.oferta, 119);
   assert.equal(r.tramos.find((t) => t.id === 'bulk').cartas, 10);
 });
@@ -142,7 +182,7 @@ test('un mazo sin valor no revienta', () => {
 // mueve, la web vuelve a prometer otra cifra.
 test('un mazo da la misma oferta que en mtginvestor', () => {
   const r = calcularPresupuesto(mazoValorado);
-  assert.equal(r.valorMercado, 978.03);
+  assert.equal(r.valorMercado, 831.33);
   assert.equal(r.ofertaCartas, 418.59);
   assert.equal(r.costeEnvio, 0);
   assert.equal(r.oferta, 418.59);

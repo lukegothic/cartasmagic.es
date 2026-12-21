@@ -69,12 +69,14 @@ test('sigue habiendo una version en texto plano', () => {
   assert.match(c.text, /Pepe/);
 });
 
-// La cifra ya sale en EX. Si el correo dijera Near Mint, el cliente con cartas en NM
-// entenderia que se le paga como tal y la subida al revisarlas pareceria un error.
-test('el correo dice que la cifra es para cartas en EX y que en mejor estado se paga mas', () => {
+// La cifra lleva el idioma y el estado de la lista, con el Near Mint de ManaBox como EX. Si
+// el correo no lo dijera, el cliente con cartas en NM entenderia que se le paga como tal y la
+// subida al revisarlas pareceria un error.
+test('el correo dice que la cifra lleva idioma y estado, con Near Mint como EX, y que el NM real se paga mas', () => {
   const { html, text } = componerCorreoMazo(base);
   for (const cuerpo of [html, text]) {
-    assert.match(cuerpo, /estado EX/);
+    assert.match(cuerpo, /con el idioma y el estado que indica cada carta/);
+    assert.match(cuerpo, /dicen Near Mint, como EX/);
     assert.match(cuerpo, /Near Mint se pagan más/);
   }
 });

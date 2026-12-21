@@ -10,12 +10,22 @@ const carta = (extra = {}) => ({ nombre: 'Sol Ring', cantidad: 1, esFoil: false,
 
 test('la primera fila son las cabeceras', () => {
   const [cabecera] = componerDesgloseCsv([carta()]).replace('﻿', '').split('\r\n');
-  assert.equal(cabecera, 'Cantidad;Carta;Edicion;Rareza;Foil;Precio unidad EUR;Precio total EUR;Tramo;Se paga EUR');
+  assert.equal(cabecera, 'Cantidad;Carta;Edicion;Rareza;Foil;Precio unidad EUR;Precio total EUR;Tramo;Se paga EUR;Idioma;Estado');
 });
 
-test('cada carta sale con su tramo y lo que se paga', () => {
+// mtginvestor reconoce el desglose por el principio de la cabecera: las columnas nuevas van al final.
+test('cada carta sale con su tramo, lo que se paga y el idioma y estado con que se valora', () => {
   const filas = componerDesgloseCsv([carta({ precio: 100, cantidad: 2 })]).split('\r\n');
-  assert.equal(filas[1], '2;Sol Ring;C21;Uncommon;No;100,00;200,00;Cartas de 20 EUR o mas;119,00');
+  assert.equal(filas[1], '2;Sol Ring;C21;Uncommon;No;100,00;170,00;Cartas de 20 EUR o mas;119,00;en;EX');
+});
+
+test('el idioma y el estado de la lista llegan al desglose, con near mint como EX', () => {
+  const filas = componerDesgloseCsv([
+    carta({ precio: 100, idioma: 'es', estado: 'NM' }),
+    carta({ precio: 50, idioma: 'ja', estado: 'LP' })
+  ]).split('\r\n');
+  assert.match(filas[1], /;es;EX$/);
+  assert.match(filas[2], /;ja;LP$/);
 });
 
 test('las foil se marcan', () => {
@@ -48,13 +58,13 @@ test('una comilla en el nombre se escapa doblandola', () => {
 test('el envio se descuenta en su propia fila antes del total', () => {
   const filas = componerDesgloseCsv([carta({ precio: 100 }), carta({ precio: 10 })]).split('\r\n');
   assert.equal(filas.at(-2), 'ENVIO;;;;;;;;-5,00');
-  assert.equal(filas.at(-1), 'TOTAL;;;;;;110,00;;59,60');
+  assert.equal(filas.at(-1), 'TOTAL;;;;;;93,50;;59,60');
 });
 
 test('a partir de 100 € de oferta no sale la fila del envio', () => {
   const filas = componerDesgloseCsv([carta({ precio: 200 })]).split('\r\n');
   assert.ok(filas.every((f) => !f.startsWith('ENVIO')));
-  assert.equal(filas.at(-1), 'TOTAL;;;;;;200,00;;119,00');
+  assert.equal(filas.at(-1), 'TOTAL;;;;;;170,00;;119,00');
 });
 
 test('el bulk comun se paga a su tarifa y no a la de rara', () => {
@@ -69,8 +79,8 @@ test('el bulk comun se paga a su tarifa y no a la de rara', () => {
 // Una carta de bulk se paga a 0,003 EUR: redondeada sola sale a 0,00, y cien filas asi no
 // suman lo que se paga por ellas. El bulk se redondea una vez, en el subtotal de su tramo.
 test('la carta de bulk no lleva pago propio, que va en el subtotal del tramo', () => {
-  const filas = componerDesgloseCsv([carta({ precio: 0.1, rareza: 'Common' })]).split('\r\n');
-  assert.equal(filas[1], '1;Sol Ring;C21;Common;No;0,10;0,10;Bulk de común o infrecuente (menos de 0,50 EUR);');
+  const filas = componerDesgloseCsv([carta({ precio: 0.2, rareza: 'Common' })]).split('\r\n');
+  assert.equal(filas[1], '1;Sol Ring;C21;Common;No;0,20;0,17;Bulk de común o infrecuente (menos de 0,50 EUR);;en;EX');
 });
 
 const numero = (celda) => Number(celda.replace(',', '.'));
@@ -96,13 +106,13 @@ test('la columna de lo que se paga suma el total, que es la oferta del correo', 
 
 test('la carta sin precio sale sin valorar y sin pago', () => {
   const filas = componerDesgloseCsv([carta({ precio: 0 })]).split('\r\n');
-  assert.equal(filas[1], '1;Sol Ring;C21;Uncommon;No;;;Sin precio en Cardmarket;');
+  assert.equal(filas[1], '1;Sol Ring;C21;Uncommon;No;;;Sin precio en Cardmarket;;en;EX');
 });
 
 test('el total del csv es la oferta del correo', () => {
   const oferta = calcularPresupuesto(mazoValorado).oferta.toFixed(2).replace('.', ',');
   const csv = componerDesgloseCsv(mazoValorado.map((c) => ({ nombre: 'x', set: 's', ...c })));
-  assert.equal(csv.split('\r\n').at(-1), `TOTAL;;;;;;978,03;;${oferta}`);
+  assert.equal(csv.split('\r\n').at(-1), `TOTAL;;;;;;831,33;;${oferta}`);
 });
 
 test('una formula en el nombre no se ejecuta al abrir la hoja', () => {

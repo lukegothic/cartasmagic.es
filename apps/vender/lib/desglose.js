@@ -1,6 +1,8 @@
-const { leerTramos, calcularPresupuesto, valorarCarta, SIN_PRECIO } = require('./presupuesto');
+const { leerTramos, calcularPresupuesto, valorarCarta, estadoValorado, SIN_PRECIO } = require('./presupuesto');
 
-const CABECERAS = ['Cantidad', 'Carta', 'Edicion', 'Rareza', 'Foil', 'Precio unidad EUR', 'Precio total EUR', 'Tramo', 'Se paga EUR'];
+// mtginvestor reconoce el desglose por el principio de esta cabecera y lee el idioma y el
+// estado para valorarlo igual: lo que se añada va al final.
+const CABECERAS = ['Cantidad', 'Carta', 'Edicion', 'Rareza', 'Foil', 'Precio unidad EUR', 'Precio total EUR', 'Tramo', 'Se paga EUR', 'Idioma', 'Estado'];
 
 // Excel en espanol espera el punto y coma como separador y la coma como decimal.
 const SEPARADOR = ';';
@@ -84,7 +86,9 @@ const componerDesgloseCsv = (cartas, entorno = process.env) => {
       sinPrecio ? '' : euros(carta.precio),
       sinPrecio ? '' : euros(valorMercado),
       etiquetaPlana(tramo.etiqueta),
-      pagoDe.has(valorada) ? euros(pagoDe.get(valorada)) : ''
+      pagoDe.has(valorada) ? euros(pagoDe.get(valorada)) : '',
+      carta.idioma || 'en',
+      estadoValorado(carta.estado)
     ]);
   });
 

@@ -37,6 +37,12 @@ const partirFila = (linea) => {
 
 const lineas = (texto) => String(texto ?? '').replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
 
+// Las siglas de Cardmarket, que son las que usa presupuesto.js y las que mtginvestor lee de
+// vuelta en el desglose.
+const ESTADOS = {
+  mint: 'MT', near_mint: 'NM', excellent: 'EX', good: 'GD', light_played: 'LP', played: 'PL', poor: 'PO'
+};
+
 // El "Purchase price" no se lee: es lo que ManaBox apunto al escanear, que puede tener años,
 // o lo que el vendedor dice que pago. El precio sale de Scryfall, del dia.
 const aCarta = (celda) => {
@@ -52,7 +58,9 @@ const aCarta = (celda) => {
     numero: celda('Collector number'),
     manaboxId: celda('ManaBox ID'),
     scryfallId: celda('Scryfall ID'),
-    acabado
+    acabado,
+    estado: ESTADOS[celda('Condition').toLowerCase()] ?? '',
+    idioma: celda('Language').toLowerCase().replace('-', '_')
   };
 };
 

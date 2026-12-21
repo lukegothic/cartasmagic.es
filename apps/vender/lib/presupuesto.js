@@ -24,10 +24,26 @@ const RAREZAS_ALTAS = ['rare', 'mythic'];
 
 const esRara = (rareza) => RAREZAS_ALTAS.includes(String(rareza ?? '').trim().toLowerCase());
 
-// ManaBox no trae el estado de ninguna carta, y mtginvestor valora como EX la coleccion que
-// no lo dice. La web tiene que dar la cifra que luego se ofrece, asi que parte del mismo
-// estado. El bulk no se toca: se paga por carta, no por su precio.
-const FACTOR_ESTADO_EX = 0.85;
+// Los factores por defecto de mtginvestor (services/collection_valuation.py), que es donde se
+// confirma la oferta al llegar el paquete: con otros, el cliente leeria una cifra y cobraria
+// otra. Faltan mint y near mint, que alli valen 1 pero cuentan como EX en los dos sitios porque
+// ManaBox apunta near_mint a todo lo que escanea. La carta sin estado (la de un mazo enlazado)
+// tambien es EX. El bulk no se toca: se paga por carta, no por su precio.
+const FACTORES_ESTADO = { EX: 0.85, GD: 0.7, LP: 0.55, PL: 0.4, PO: 0.25 };
+
+// El estado con que se valora la carta, que es el que lee mtginvestor en el desglose.
+const estadoValorado = (estado) => (Object.hasOwn(FACTORES_ESTADO, estado) ? estado : 'EX');
+
+// El idioma que no se conoce o no se indica se valora como ingles, igual que en mtginvestor.
+// ManaBox escribe el chino como zh_cn y zh_tw, y Scryfall como zhs y zht.
+const FACTORES_IDIOMA = {
+  fr: 0.8, de: 0.8, es: 0.8, it: 0.8, pt: 0.8,
+  ja: 0.6, ko: 0.6, ru: 0.6, zh_cn: 0.6, zh_tw: 0.6, zhs: 0.6, zht: 0.6
+};
+
+const factorEstado = (estado) => FACTORES_ESTADO[estadoValorado(estado)];
+
+const factorIdioma = (idioma) => FACTORES_IDIOMA[idioma] ?? 1;
 
 // Una carta sin precio no es bulk: pagarla como bulk seria dar por hecho que no vale nada.
 const SIN_PRECIO = { id: 'sinPrecio', etiqueta: 'Sin precio en Cardmarket' };
@@ -75,16 +91,15 @@ const costeEnvioPara = (ofertaCartas, entorno = process.env) =>
 
 const redondear = (valor) => Math.round(valor * 100) / 100;
 
-// El tramo sale del precio de Cardmarket y la rebaja por estado se aplica despues, como en
-// mtginvestor: si el estado decidiera el tramo, las dos cifras no cuadrarian.
-const ofertaPorCarta = (tramo, precio) =>
-  tramo.porUnidad !== undefined ? tramo.porUnidad : precio * FACTOR_ESTADO_EX * tramo.porcentaje;
-
-const valorarCarta = (tramos, { precio, cantidad, rareza }) => {
+// El tramo sale del precio de Cardmarket y la rebaja por estado e idioma se aplica despues,
+// como en mtginvestor: si la rebaja decidiera el tramo, las dos cifras no cuadrarian.
+const valorarCarta = (tramos, { precio, cantidad, rareza, estado, idioma }) => {
   if (!(precio > 0)) return { tramo: SIN_PRECIO, valorMercado: 0, oferta: 0 };
 
   const tramo = tramos.find(({ desde, soloRaras }) => precio >= desde && (!soloRaras || esRara(rareza)));
-  return { tramo, valorMercado: precio * cantidad, oferta: ofertaPorCarta(tramo, precio) * cantidad };
+  const valorMercado = precio * factorEstado(estado) * factorIdioma(idioma) * cantidad;
+  const oferta = tramo.porUnidad !== undefined ? tramo.porUnidad * cantidad : valorMercado * tramo.porcentaje;
+  return { tramo, valorMercado, oferta };
 };
 
 const calcularPresupuesto = (cartas, entorno = process.env) => {
@@ -126,4 +141,4 @@ const calcularPresupuesto = (cartas, entorno = process.env) => {
   };
 };
 
-module.exports = { calcularPresupuesto, valorarCarta, leerTramos, leerOfertaMinima, leerEnvioGratisDesde, costeEnvioPara, SIN_PRECIO };
+module.exports = { calcularPresupuesto, valorarCarta, estadoValorado, leerTramos, leerOfertaMinima, leerEnvioGratisDesde, costeEnvioPara, SIN_PRECIO };

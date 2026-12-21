@@ -4,8 +4,8 @@ const { leerCsvManabox, MAXIMO_CARTAS_DISTINTAS } = require('../lib/manabox-csv'
 
 const CABECERA = 'Name,Set code,Set name,Collector number,Foil,Rarity,Quantity,ManaBox ID,Scryfall ID,Purchase price,Misprint,Altered,Signed,Condition,Language,Proxy,Purchase price currency,Added';
 
-const fila = ({ nombre = 'Lightning Bolt', foil = 'normal', cantidad = 1, id = 'e3285e6b-3e79-4d7c-bf96-d920f973b122' } = {}) =>
-  `${nombre},M10,Magic 2010,146,${foil},common,${cantidad},12345,${id},1.5,false,false,false,near_mint,es,false,EUR,2025-02-11T05:37:55.398Z`;
+const fila = ({ nombre = 'Lightning Bolt', foil = 'normal', cantidad = 1, id = 'e3285e6b-3e79-4d7c-bf96-d920f973b122', estado = 'near_mint', idioma = 'es' } = {}) =>
+  `${nombre},M10,Magic 2010,146,${foil},common,${cantidad},12345,${id},1.5,false,false,false,${estado},${idioma},false,EUR,2025-02-11T05:37:55.398Z`;
 
 const csv = (...filas) => [CABECERA, ...filas].join('\r\n');
 
@@ -23,8 +23,26 @@ test('leerCsvManabox lee cada fila del export de ManaBox como una carta', () => 
     numero: '146',
     manaboxId: '12345',
     scryfallId: 'e3285e6b-3e79-4d7c-bf96-d920f973b122',
-    acabado: 'normal'
+    acabado: 'normal',
+    estado: 'NM',
+    idioma: 'es'
   });
+});
+
+test('leerCsvManabox pasa cada estado de ManaBox a su sigla de Cardmarket', () => {
+  const estados = ['mint', 'near_mint', 'excellent', 'good', 'light_played', 'played', 'poor']
+    .map((estado) => leerCsvManabox(csv(fila({ estado })))[0].estado);
+  assert.deepEqual(estados, ['MT', 'NM', 'EX', 'GD', 'LP', 'PL', 'PO']);
+});
+
+test('leerCsvManabox deja sin estado el que no conoce', () => {
+  assert.equal(leerCsvManabox(csv(fila({ estado: 'damaged' })))[0].estado, '');
+});
+
+test('leerCsvManabox escribe el idioma en minuscula y con guion bajo', () => {
+  assert.equal(leerCsvManabox(csv(fila({ idioma: 'zh_CN' })))[0].idioma, 'zh_cn');
+  assert.equal(leerCsvManabox(csv(fila({ idioma: 'zh-TW' })))[0].idioma, 'zh_tw');
+  assert.equal(leerCsvManabox(csv(fila({ idioma: 'JA' })))[0].idioma, 'ja');
 });
 
 test('leerCsvManabox respeta las comas dentro de un nombre entre comillas', () => {

@@ -137,12 +137,13 @@ const MANABOX = {
     'Pago por transferencia dentro de las 24 horas siguientes a que aceptes',
     'Precio definitivo por el lote entero, sin negociación'
   ],
-  // La lista no dice el estado, y la cifra sale en EX, que es como se valora luego una
-  // coleccion sin revisar. Lo de Near Mint va en las dos versiones: sin ello, quien tiene
-  // las cartas impecables leeria una cifra por debajo de lo que se le va a pagar.
-  confirmacion: 'El precio sale de la lista que nos has enviado, y es para cartas en inglés y en estado EX. Se confirma al recibir las cartas y comprobar el estado y el idioma. Las que estén en Near Mint se pagan más, y si alguna está peor te lo diríamos antes de pagar nada.',
+  // La cifra ya lleva el idioma y el estado de la lista, igual que en mtginvestor. El Near Mint
+  // de la lista cuenta como EX porque ManaBox lo apunta a todo lo que escanea. Lo de Near Mint
+  // va en las dos versiones: sin ello, quien tiene las cartas impecables leeria una cifra por
+  // debajo de lo que se le va a pagar.
+  confirmacion: 'El precio sale de la lista que nos has enviado, con el idioma y el estado que indica cada carta. Las que no dicen idioma cuentan como inglesas, y las que no dicen estado o dicen Near Mint, como EX. Se confirma al recibir las cartas y comprobar el estado y el idioma. Las que de verdad estén en Near Mint se pagan más, y si alguna está peor te lo diríamos antes de pagar nada.',
   // La version de texto plano se corta antes: sin el aviso de las que esten peor, que en html cabe.
-  confirmacionTexto: 'El precio sale de la lista que nos has enviado, y es para cartas en inglés y en estado EX. Se confirma al recibir las cartas y comprobar el estado y el idioma. Las que estén en Near Mint se pagan más.',
+  confirmacionTexto: 'El precio sale de la lista que nos has enviado, con el idioma y el estado que indica cada carta. Las que no dicen idioma cuentan como inglesas, y las que no dicen estado o dicen Near Mint, como EX. Se confirma al recibir las cartas y comprobar el estado y el idioma. Las que de verdad estén en Near Mint se pagan más.',
   // Los dos enlaces cubren los dos ejes por los que una carta baja de la cifra de la lista:
   // el estado en la guia y el idioma en la seccion 3 de la de valoracion. Cada uno lleva
   // graficos, que es lo que explica la rebaja sin que parezca que nos la inventamos.
