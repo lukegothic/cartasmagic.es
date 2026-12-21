@@ -89,7 +89,10 @@ Quien tiene la colección en la app ManaBox puede saltarse el primer paso: pega 
 enlace público de su mazo o colección (empieza por manabox.app/decks/) en
 https://vendercartasmagic.es/presupuesto-manabox y recibe un presupuesto por correo en
 unos minutos, sin fotos, sin contar cartas y antes de enviar nada. Pedirlo no obliga a
-vender. Si el enlace es privado no se puede leer la lista.
+vender. Si el enlace es privado no se puede leer la lista. El presupuesto tiene en
+cuenta el idioma y el estado que marca cada carta en ManaBox: las que están en Near
+Mint cuentan como EX, porque ManaBox lo marca por defecto al escanear, y las que no
+indican idioma cuentan como inglesas. La cifra se confirma al recibir las cartas.
 
 ## Condiciones
 
@@ -117,11 +120,15 @@ vender. Si el enlace es privado no se puede leer la lista.
 Mazos montados, álbumes, clasificadores y colecciones completas de Magic: The
 Gathering de cualquier época, en cualquier idioma y en cualquier estado de
 conservación. No hace falta ordenar, clasificar ni contar nada antes de enviar. El
-bulk que venga dentro de una colección se compra como parte del lote.
+bulk que venga dentro de una colección se compra como parte del lote. El idioma pesa en
+el precio: una carta en otro idioma que no sea el inglés se paga menos, y en japonés,
+chino, coreano o ruso, bastante menos.
 
 ## Qué no se compra
 
-Cajas que sean solo cartas comunes y nada más, producto sellado (sobres, cajas de
+Cajas que sean solo cartas comunes y nada más, lotes grandes que sean casi todo bulk
+con muy pocas cartas de más de 5 euros, colecciones enviadas desde fuera de España,
+producto sellado (sobres, cajas de
 sobres y mazos sin abrir, también los de edición limitada), cartas de otros juegos coleccionables
 como Pokémon o Yu-Gi-Oh, y reproducciones no oficiales. Las reproducciones no oficiales que
 aparezcan en un envío se apartan, no se pagan y se devuelven o se destruyen según
@@ -137,7 +144,9 @@ Near Mint y se revisan cada pocas semanas siguiendo Cardmarket.
 
 ## Ámbito
 
-Toda España. El contacto y la gestión son por correo electrónico.
+Toda España. Solo se compran colecciones enviadas desde España: no se compra a
+vendedores de otros países ni se cubren envíos desde el extranjero. El contacto y la
+gestión son por correo electrónico.
 
 ## Páginas
 

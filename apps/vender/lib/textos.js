@@ -71,11 +71,11 @@ const PROCESO_FAQ = [
   },
   {
     q: '¿Qué colecciones compráis?',
-    a: 'Mazos montados, álbumes y colecciones completas de Magic: The Gathering, en cualquier idioma y en cualquier estado. El bulk que venga dentro de una colección se paga como parte del lote. Lo que no compramos es una caja que sea solo comunes sin nada más, ni producto sellado, ni cartas de otros juegos ni falsificaciones.'
+    a: 'Mazos montados, álbumes y colecciones completas de Magic: The Gathering, en cualquier idioma y en cualquier estado, enviadas desde España. El bulk que venga dentro de una colección se paga como parte del lote. Lo que no compramos es una caja que sea solo comunes sin nada más, un lote grande que sea casi todo bulk con muy pocas cartas de más de 5 €, producto sellado, cartas de otros juegos ni falsificaciones. Tampoco compramos colecciones enviadas desde fuera de España.'
   },
   {
     q: '¿Cuánto valen mis cartas Magic?',
-    a: 'Depende del estado, de la antigüedad de los sets y de si hay cartas de formatos que se juegan hoy. Valoramos con los precios de Cardmarket del día que llega el paquete.'
+    a: 'Depende del estado, del idioma, de la antigüedad de los sets y de si hay cartas de formatos que se juegan hoy. Una carta en otro idioma que no sea el inglés se paga menos, y en japonés, chino, coreano o ruso, bastante menos. Valoramos con los precios de Cardmarket del día que llega el paquete.'
   },
   {
     q: '¿Cuándo cobro?',
@@ -83,12 +83,16 @@ const PROCESO_FAQ = [
   }
 ];
 
+// Se actualiza a mano con cada compra cerrada: sale del registro privado de leads
+// (cartasmagic-negocio/lead-outcomes.md), que no se publica. Solo el numero, sin importes.
+const COLECCIONES_COMPRADAS = 5;
+
 const PORTADA = {
   h1: 'Vende tus cartas Magic sin listar, fotografiar ni negociar',
   reclamo: 'Nos dedicamos a la venta de cartas Magic por el otro lado: compramos la colección entera, en cualquier idioma y en cualquier estado. Metes los mazos y los álbumes en una caja de magics, la mandas con la etiqueta que pagamos nosotros y un día laborable después tienes un precio definitivo. Aceptas y cobras por transferencia.',
   llamadaPrincipal: 'Saber cuánto vale mi colección',
   notaMinuto: 'Se tarda un minuto &middot; sin compromiso &middot; el envío es gratis, lo pagamos nosotros',
-  notaCardmarket: 'Vendedor en Cardmarket desde 2011 &middot; más de 3.200 valoraciones positivas',
+  notaCardmarket: `Vendedor en Cardmarket desde 2011 &middot; más de 3.200 valoraciones positivas &middot; ${COLECCIONES_COMPRADAS} colecciones compradas desde septiembre de 2026`,
   comoFunciona: {
     titulo: 'Cómo funciona',
     pasos: [
@@ -130,9 +134,9 @@ const PORTADA = {
     etiquetaSi: 'Sí:',
     etiquetaNo: 'No:',
     etiquetaSube: 'Sube el precio',
-    si: 'mazos montados, álbumes, carpetas de clasificadores y colecciones completas de Magic: The Gathering, de cualquier época, en cualquier idioma y en cualquier estado. No hace falta ordenar nada.',
-    no: 'cajas que sean solo comunes y nada más, producto sellado (sobres, cajas y mazos sin abrir), cartas de otros juegos (Pokémon, Yu-Gi-Oh y demás) y falsificaciones.',
-    sube: 'el buen estado, los sets antiguos y las cartas de formatos que se juegan hoy. Lo baja el desgaste, las cartas dobladas y el volumen de comunes modernas.',
+    si: 'mazos montados, álbumes, carpetas de clasificadores y colecciones completas de Magic: The Gathering, de cualquier época, en cualquier idioma y en cualquier estado, enviadas desde España. No hace falta ordenar nada.',
+    no: 'cajas que sean solo comunes y nada más, lotes grandes que sean casi todo bulk con muy pocas cartas de más de 5 €, producto sellado (sobres, cajas y mazos sin abrir), cartas de otros juegos (Pokémon, Yu-Gi-Oh y demás), falsificaciones y colecciones enviadas desde fuera de España.',
+    sube: 'el buen estado, los sets antiguos y las cartas de formatos que se juegan hoy. Lo baja el desgaste, las cartas dobladas, el volumen de comunes modernas y los idiomas que no son el inglés, sobre todo el japonés, el chino, el coreano y el ruso.',
     nota: 'La etiqueta cubre hasta 2 kg y 30x20x20 cm, que son unas 1.000 cartas. Si tienes más, dilo en el formulario y te preparamos otra: no mandes un paquete más grande sin avisar, porque se queda a medias en Correos.'
   },
   antesNoDespues: {
@@ -225,7 +229,7 @@ const VALORACION = {
       'El precio es una cifra definitiva por el lote entero. No hay negociación ni contraoferta.',
       'Si rechazas el precio, la devolución cuesta 10 € y la paga quien rechaza, por transferencia, antes de devolver el paquete.',
       'Si decidimos no valorar tu colección, la devolución la pagamos nosotros.',
-      'Compramos mazos, álbumes y colecciones en cualquier idioma y estado. No compramos cajas que sean solo comunes, producto sellado, otros juegos ni falsificaciones.',
+      'Compramos mazos, álbumes y colecciones en cualquier idioma y estado, enviadas desde España. No compramos cajas que sean solo comunes, lotes que sean casi todo bulk, producto sellado, otros juegos ni falsificaciones.',
       'Hasta 2 kg por paquete. Si tienes más, avísanos antes de enviar.',
       'La etiqueta es para enviar la colección que quieres vender. Si el paquete llega sin cartas, no se valora y la vuelta la paga quien lo mandó.'
     ],
@@ -240,6 +244,8 @@ const VALORACION = {
 const MANABOX = {
   h1: 'Presupuesto al momento con tu lista de ManaBox',
   intro: 'Si tienes la colección en ManaBox, pega el enlace del mazo y te mandamos un presupuesto por correo en unos minutos. Sin fotos, sin contar cartas y sin esperar a que llegue el paquete.',
+  // Las mismas reglas que presupuesto.js y que mtginvestor, donde se confirma la cifra.
+  notaPrecio: 'El presupuesto tiene en cuenta el idioma y el estado que marca cada carta en ManaBox. Las que están en Near Mint cuentan como EX, porque ManaBox lo marca a todo lo que escanea, y las que no indican idioma cuentan como inglesas. La cifra se confirma al recibir las cartas.',
   boton: 'Pedir presupuesto',
   notaEnvio: 'Sin compromiso: pedir el presupuesto no te obliga a vender',
   textoRecibido: 'Ya tenemos tu lista. Te llegará el presupuesto al correo en unos minutos. Si no lo ves, mira la carpeta de spam.',
