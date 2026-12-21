@@ -85,6 +85,18 @@ const NO_ENCONTRADA = {
   }
 };
 
+const ERROR = {
+  titulo: '500',
+  lema: 'Algo ha fallado',
+  cuerpo: {
+    antes: 'El fallo es nuestro, no del enlace. Prueba a recargar dentro de un rato. Desde la',
+    enlacePortada: 'portada',
+    entre: 'se llega a todo, y las',
+    enlaceGuias: 'guías',
+    despues: 'están todas juntas.'
+  }
+};
+
 // El cierre se pinta al pie de la portada, del indice del blog, de cada articulo y del 404,
 // asi que su texto vive en un solo sitio aunque el enlace cambie por pagina.
 const CIERRE = {
@@ -101,4 +113,4 @@ const CIERRE = {
   }
 };
 
-module.exports = { MARCA, NAV, PIE, AVISO_COOKIES, MANA, PORTADA, BLOG, NO_ENCONTRADA, CIERRE };
+module.exports = { MARCA, NAV, PIE, AVISO_COOKIES, MANA, PORTADA, BLOG, NO_ENCONTRADA, ERROR, CIERRE };

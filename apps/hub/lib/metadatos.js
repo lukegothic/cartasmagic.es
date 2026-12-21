@@ -78,6 +78,15 @@ const NO_ENCONTRADA = {
   og_description: 'La página que buscas no existe.'
 };
 
+const ERROR = {
+  title: 'Error del servidor | CartasMagic.es',
+  description: 'Algo ha fallado al cargar esta página.',
+  keywords: '',
+  canonical: `${PORTADA}/`,
+  og_title: 'Error del servidor',
+  og_description: 'Algo ha fallado al cargar esta página.'
+};
+
 const urlArticulo = (entrada) => `${PORTADA}/blog/${entrada.slug}`;
 
 // El articulo saca sus metadatos del propio contenido, asi que no hay constantes que
@@ -112,5 +121,5 @@ const articuloSchema = (entrada) => ({
 
 module.exports = {
   PORTADA, grafo, urlArticulo,
-  INDEX, BLOG, NO_ENCONTRADA, articulo, coleccionBlog, articuloSchema
+  INDEX, BLOG, NO_ENCONTRADA, ERROR, articulo, coleccionBlog, articuloSchema
 };
