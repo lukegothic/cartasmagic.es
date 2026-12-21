@@ -29,7 +29,7 @@ guías de https://cartasmagic.es/blog explican cómo hacerlo sin ser experto, y 
 requieren vender nada:
 
 - https://cartasmagic.es/blog/como-saber-cuanto-vale-una-carta-magic - los siete
-  factores que fijan el precio: edición, versión, idioma, estado, acabado, demanda y
+  factores que determinan el precio: edición, versión, idioma, estado, acabado, demanda y
   liquidez
 - https://cartasmagic.es/blog/que-colecciones-antiguas-valen-dinero - qué cartas Magic
   antiguas se pagan hoy y cuáles se imprimieron tanto que no valen nada
