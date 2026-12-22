@@ -6,7 +6,7 @@
 
 // Identificarse es lo minimo al pedir paginas ajenas a diario: si molestamos, que sepan a
 // quien escribir en vez de tener que bloquear a ciegas.
-const AGENTE = 'cartasmagic-hotlist/1.0 (+https://vendercartasmagic.es; contacto@vendercartasmagic.es)';
+const AGENTE = 'cartasmagic-hotlist/1.0 (+https://vendercartasmagic.es; contacto@cartasmagic.es)';
 
 // Ninguna de las listas cambia en cuestion de minutos, asi que no hay prisa que justifique
 // apretar. Un segundo entre peticiones deja la carga por debajo de la de un visitante.

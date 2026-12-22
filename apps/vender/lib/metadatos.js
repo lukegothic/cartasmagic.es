@@ -12,7 +12,7 @@ const NEGOCIO = {
   '@id': 'https://vendercartasmagic.es/#negocio',
   name: 'VenderCartasMagic',
   url: DOMINIO,
-  email: 'contacto@vendercartasmagic.es',
+  email: 'contacto@cartasmagic.es',
   telephone: '+34644154365',
   founder: { '@type': 'Person', name: 'Iván Pérez' },
   foundingDate: '2011',
@@ -218,7 +218,7 @@ const contactoLdJson = () =>
     mainEntity: {
       '@type': 'Organization',
       name: 'VenderCartasMagic',
-      email: 'contacto@vendercartasmagic.es',
+      email: 'contacto@cartasmagic.es',
       telephone: '+34644154365'
     }
   });

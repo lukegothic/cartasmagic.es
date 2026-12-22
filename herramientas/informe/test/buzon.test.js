@@ -11,7 +11,10 @@ test('la configuracion toma las direcciones de la web por defecto y el usuario c
   const config = configuracionBuzon({ IMAP_USER: 'Yo@Gmail.com', IMAP_PASS: 'clave' });
   assert.equal(config.host, 'imap.gmail.com');
   assert.deepEqual(config.propias, ['yo@gmail.com']);
-  assert.deepEqual(config.deLaWeb, ['valoracion@vendercartasmagic.es', 'contacto@vendercartasmagic.es']);
+  assert.deepEqual(config.deLaWeb, [
+    'valoracion@cartasmagic.es', 'contacto@cartasmagic.es',
+    'valoracion@vendercartasmagic.es', 'contacto@vendercartasmagic.es'
+  ]);
 });
 
 test('las direcciones de la web se pueden cambiar por entorno', () => {

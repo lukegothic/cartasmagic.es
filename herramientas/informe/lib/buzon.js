@@ -5,7 +5,7 @@ const { aMensaje } = require('./leads-sin-respuesta');
 // web para mandar los avisos. La API de Gmail pediria OAuth con verificacion de Google para
 // una cuenta personal, y esto no.
 const HOST_POR_DEFECTO = 'imap.gmail.com';
-const DE_LA_WEB_POR_DEFECTO = 'valoracion@vendercartasmagic.es,contacto@vendercartasmagic.es';
+const DE_LA_WEB_POR_DEFECTO = 'valoracion@cartasmagic.es,contacto@cartasmagic.es,valoracion@vendercartasmagic.es,contacto@vendercartasmagic.es';
 
 // Un lead que lleva mas de un mes sin respuesta ya no se va a recuperar con un aviso.
 const DIAS = 30;

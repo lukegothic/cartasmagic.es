@@ -9,7 +9,7 @@ const ORGANIZACION = {
   '@id': 'https://cartasmagic.es/#organizacion',
   name: 'CartasMagic',
   url: PORTADA,
-  email: 'contacto@vendercartasmagic.es',
+  email: 'contacto@cartasmagic.es',
   telephone: '+34644154365',
   founder: { '@type': 'Person', name: 'Iván Pérez' },
   foundingDate: '2011',

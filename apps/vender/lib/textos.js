@@ -8,7 +8,7 @@
 
 const MARCA = {
   logoAlt: 'Magic: The Gathering Logo',
-  correo: 'contacto@vendercartasmagic.es'
+  correo: 'contacto@cartasmagic.es'
 };
 
 const PIE = {
@@ -191,7 +191,7 @@ const FORMULARIO = {
     enlace: 'El enlace no es válido'
   },
   legal: {
-    antes: 'Al enviar aceptas que tratemos tus datos para responderte. No se ceden a nadie ni se usan para otra cosa. Puedes pedir que se borren escribiendo a contacto@vendercartasmagic.es. Más detalle en el',
+    antes: 'Al enviar aceptas que tratemos tus datos para responderte. No se ceden a nadie ni se usan para otra cosa. Puedes pedir que se borren escribiendo a contacto@cartasmagic.es. Más detalle en el',
     enlace: 'aviso legal'
   },
   recibido: 'Recibido'
@@ -269,7 +269,7 @@ const MANABOX = {
     label: '¿Tienes la colección repartida en muchos mazos? Sube el CSV',
     nota: 'En ManaBox, exporta la colección en CSV y súbelo aquí en lugar del enlace. Valoramos todas las cartas de una vez',
     elegido: (fichero) => `${fichero} listo para enviar. El enlace ya no hace falta`,
-    demasiadoGrande: 'El fichero pasa de 2 MB. Escribe a contacto@vendercartasmagic.es y lo valoramos a mano',
+    demasiadoGrande: 'El fichero pasa de 2 MB. Escribe a contacto@cartasmagic.es y lo valoramos a mano',
     nombreLista: 'Tu colección'
   }
 };
@@ -440,7 +440,7 @@ const CONTACTO = {
   h1: 'Contacto',
   entradilla: 'Para cualquier duda sobre una colección, sobre el proceso de venta o sobre la autenticidad de una carta.',
   correoTitulo: 'Correo',
-  correo: 'contacto@vendercartasmagic.es',
+  correo: 'contacto@cartasmagic.es',
   correoNota: 'Se responde dentro del día laborable siguiente.',
   telefonoTitulo: 'Teléfono',
   telefono: '+34 644 154 365',
@@ -455,7 +455,7 @@ const CONTACTO = {
 const ERROR_SERVIDOR = {
   h1: 'Algo ha fallado',
   texto: 'El fallo es nuestro. Prueba otra vez dentro de un rato o escribe a',
-  correo: 'contacto@vendercartasmagic.es',
+  correo: 'contacto@cartasmagic.es',
   llamada: 'Valorar mi colección'
 };
 
@@ -505,15 +505,15 @@ const ERRORES = {
   MAZO_VACIO: 'Ese mazo no tiene cartas',
   CSV_NO_VALIDO: 'El fichero no es un CSV de ManaBox. Tiene que llevar las columnas Scryfall ID y Quantity',
   CSV_VACIO: 'El fichero no tiene cartas',
-  CSV_DEMASIADO_GRANDE: 'La colección tiene demasiadas cartas distintas para valorarla al momento. Escribe a contacto@vendercartasmagic.es y la valoramos a mano',
+  CSV_DEMASIADO_GRANDE: 'La colección tiene demasiadas cartas distintas para valorarla al momento. Escribe a contacto@cartasmagic.es y la valoramos a mano',
   PRECIOS_NO_DISPONIBLES: 'No se han podido consultar los precios ahora mismo. Prueba otra vez en unos minutos',
   DEMASIADOS_INTENTOS: 'Se han recibido varios envíos seguidos. Conviene esperar un rato antes de volver a probar',
-  ENVIO_FALLIDO: 'No se ha podido enviar. Prueba otra vez o escribe a contacto@vendercartasmagic.es'
+  ENVIO_FALLIDO: 'No se ha podido enviar. Prueba otra vez o escribe a contacto@cartasmagic.es'
 };
 
 // Un codigo sin mensaje pintaba un recuadro vacio, asi que el visitante no sabia ni que
 // habia fallado ni por donde seguir. El generico al menos le da una salida.
-const ERROR_GENERICO = 'No se ha podido completar la operación. Prueba otra vez o escribe a contacto@vendercartasmagic.es';
+const ERROR_GENERICO = 'No se ha podido completar la operación. Prueba otra vez o escribe a contacto@cartasmagic.es';
 
 module.exports = {
   MARCA, PIE, AVISO_COOKIES, NAVIDAD, PROCESO_FAQ, PORTADA, FORMULARIO, ENVIANDO, VALORACION, MANABOX,

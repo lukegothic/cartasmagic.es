@@ -51,7 +51,7 @@ test('un error del servidor responde con una pagina dentro del layout', async ()
   assert.match(html, /<html lang="es">/);
   assert.match(html, /<h1>Algo ha fallado<\/h1>/);
   assert.match(html, /<meta name="robots" content="noindex, follow">/);
-  assert.match(html, /contacto@vendercartasmagic\.es/);
+  assert.match(html, /contacto@cartasmagic\.es/);
   assert.doesNotMatch(html, /Something broke!/);
 });
 

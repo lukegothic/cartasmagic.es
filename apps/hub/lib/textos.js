@@ -22,7 +22,7 @@ const PIE = {
   // vender, donde vive la identidad fiscal completa.
   titular: 'Iván (ivan-the-seller), Navarra',
   avisoLegal: 'Aviso legal y condiciones',
-  correo: 'contacto@vendercartasmagic.es',
+  correo: 'contacto@cartasmagic.es',
   cookies: 'Configurar cookies'
 };
 
