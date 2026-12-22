@@ -64,9 +64,8 @@ const componerCorreoPostal = (datos) => {
   return {
     subject: asunto(datos),
     replyTo: datos.email,
-    text: cuerpoTexto(partes),
-    html: envolver(cuerpoHtml(partes), 'correo-postal-firma'),
-    attachments: [notas(datos)]
+    text: `${notas(datos)}\n\n${cuerpoTexto(partes)}`,
+    html: envolver(cuerpoHtml(partes), 'correo-postal-firma', notas(datos))
   };
 };
 

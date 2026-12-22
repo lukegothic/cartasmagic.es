@@ -104,9 +104,9 @@ test('las notas internas dicen que la lista llego en csv', async (t) => {
 
   await enviar(puerto, [CABECERA, fila(1)].join('\r\n'));
 
-  const notas = correos[0].attachments.find(({ filename }) => filename.startsWith('notas-'));
-  assert.match(notas.content, /CSV/);
-  assert.doesNotMatch(notas.content, /Enlace: \r?\n/);
+  const notas = correos[0].text.slice(0, correos[0].text.indexOf('FIN DE LAS NOTAS'));
+  assert.match(notas, /CSV/);
+  assert.doesNotMatch(notas, /Enlace: \r?\n/);
 });
 
 const manaboxDe = ({ attachments }) => attachments.find(({ filename }) => filename.startsWith('manabox-'));
@@ -142,6 +142,6 @@ test('las notas avisan de quitar el csv del cliente antes de reenviar', async (t
 
   await enviar(puerto, [CABECERA, fila(1)].join('\r\n'));
 
-  const notas = correos[0].attachments.find(({ filename }) => filename.startsWith('notas-'));
-  assert.match(notas.content, /Quita .*manabox-Ivan-Perez\.csv/);
+  const notas = correos[0].text.slice(0, correos[0].text.indexOf('FIN DE LAS NOTAS'));
+  assert.match(notas, /Quita .*manabox-Ivan-Perez\.csv/);
 });

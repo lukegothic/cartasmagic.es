@@ -89,6 +89,7 @@ const componerCorreoMazo = ({ lead, mazo, cartas, entorno = process.env }) => {
   const manabox = lead.csv ? `manabox-${nombreDeFichero(lead.nombre, 'cliente')}.csv` : null;
   const rangoCartas = rangoDeCartas(presupuesto.totalCartas);
   const partes = { lead, mazo, presupuesto, rangoCartas, limites: limitesPaquete(rangoCartas) };
+  const notasInternas = notas({ ...partes, csv, manabox });
 
   return {
     subject: MANABOX.asunto({
@@ -99,10 +100,9 @@ const componerCorreoMazo = ({ lead, mazo, cartas, entorno = process.env }) => {
       conDireccion: Boolean(lead.direccion)
     }),
     replyTo: lead.email,
-    text: cuerpoTexto(partes),
-    html: envolver(cuerpoHtml(partes), 'correo-manabox-firma'),
+    text: `${notasInternas}\n\n${cuerpoTexto(partes)}`,
+    html: envolver(cuerpoHtml(partes), 'correo-manabox-firma', notasInternas),
     attachments: [
-      notas({ ...partes, csv, manabox }),
       {
         filename: csv,
         content: componerDesgloseCsv(cartas, entorno),

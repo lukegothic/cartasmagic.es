@@ -23,6 +23,9 @@ const manabox = (extra = {}) => componerCorreoMazo({
   cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }]
 });
 
+// Las notas internas van encima y mencionan pesos y cartas: aqui solo cuenta lo que lee el cliente.
+const paraCliente = (cuerpo) => cuerpo.slice(cuerpo.indexOf('FIN DE LAS NOTAS'));
+
 const CORREOS = [
   ['postal, pidiendo direccion', () => postal()],
   ['postal, con etiqueta', () => postal({ direccion })],
@@ -61,7 +64,7 @@ CORREOS.forEach(([caso, componer]) => {
 CORREOS.forEach(([caso, componer]) => {
   test(`el plazo va entre los limites y la invitacion (${caso})`, () => {
     const { html, text } = componer();
-    [html, text].forEach((cuerpo) => {
+    [html, text].map(paraCliente).forEach((cuerpo) => {
       assert.ok(cuerpo.indexOf('2 kg') < cuerpo.indexOf('5 días'));
       assert.ok(cuerpo.indexOf('5 días') < cuerpo.indexOf('1.000 cartas'));
     });

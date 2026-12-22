@@ -1,5 +1,6 @@
-// Los datos del formulario viajan como adjunto y no dentro del correo: asi el cuerpo sale ya
-// listo para reenviar al cliente, sin borrar nada antes.
+// Los datos del formulario van arriba del todo en el cuerpo, entre dos lineas que marcan lo
+// que hay que borrar antes de reenviar. Antes viajaban como adjunto, pero asi habia que abrir
+// un fichero para leer lo que escribe el cliente.
 const { PASOS_REENVIO, NOTAS_INTERNAS } = require('./textos-correo');
 
 // Solo se deja pasar lo que puede ir dentro de un nombre de fichero sin dar problemas. La NFD
@@ -19,11 +20,13 @@ const bloqueDireccion = (direccion) => [
 
 // El orden es el del reenvio: lo que se puede olvidar del todo va antes que lo que se ve al
 // escribir. Solo se listan los pasos que aplican, para que ninguno se lea en balde.
-const bloquePasos = ({ fichero, csv, manabox, direccion, asuntoCliente }) => [
+const bloquePasos = ({ csv, manabox, direccion, asuntoCliente }) => [
+  PASOS_REENVIO.inicio,
+  '',
   PASOS_REENVIO.titulo,
   ...[
     ...PASOS_REENVIO.pasos,
-    PASOS_REENVIO.quitarNotas(fichero),
+    PASOS_REENVIO.borrarNotas,
     ...(manabox ? [PASOS_REENVIO.quitarManabox(manabox)] : []),
     ...(csv ? [PASOS_REENVIO.quitarCsv(csv)] : []),
     ...(direccion ? [PASOS_REENVIO.adjuntarEtiqueta] : [])
@@ -36,23 +39,16 @@ const bloquePasos = ({ fichero, csv, manabox, direccion, asuntoCliente }) => [
   ''
 ];
 
-const componerNotas = ({ nombre, lineas, direccion, mensaje, csv, manabox, asuntoCliente }) => {
-  const filename = `notas-${nombreDeFichero(nombre, 'cliente')}.txt`;
-
-  return {
-    filename,
-    content: [
-      ...bloquePasos({ fichero: filename, csv, manabox, direccion, asuntoCliente }),
-      NOTAS_INTERNAS.titulo,
-      '',
-      `${NOTAS_INTERNAS.nombre} ${nombre}`,
-      ...lineas,
-      ...(direccion ? bloqueDireccion(direccion) : []),
-      `${NOTAS_INTERNAS.diceCliente} ${mensaje || NOTAS_INTERNAS.sinMensaje}`,
-      ''
-    ].join('\n'),
-    contentType: 'text/plain; charset=utf-8'
-  };
-};
+const componerNotas = ({ nombre, lineas, direccion, mensaje, csv, manabox, asuntoCliente }) => [
+  ...bloquePasos({ csv, manabox, direccion, asuntoCliente }),
+  NOTAS_INTERNAS.titulo,
+  '',
+  `${NOTAS_INTERNAS.nombre} ${nombre}`,
+  ...lineas,
+  ...(direccion ? bloqueDireccion(direccion) : []),
+  `${NOTAS_INTERNAS.diceCliente} ${mensaje || NOTAS_INTERNAS.sinMensaje}`,
+  '',
+  PASOS_REENVIO.fin
+].join('\n');
 
 module.exports = { componerNotas, nombreDeFichero };

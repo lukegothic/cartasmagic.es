@@ -21,7 +21,10 @@ const mazo = (extra = {}) => componerCorreoMazo({
   cartas: [{ nombre: 'Ancient Tomb', cantidad: 1, esFoil: true, set: 'ZNE', rareza: 'Mythic', precio: 365.28 }]
 });
 
-const notasDe = ({ attachments }) => attachments.find(({ filename }) => filename.startsWith('notas-'));
+// Las notas van arriba del todo y terminan en una linea que marca hasta donde se borra.
+const FIN = 'FIN DE LAS NOTAS';
+const notasDe = ({ text }) => ({ content: text.slice(0, text.indexOf(FIN)) });
+const paraClienteDe = ({ text }) => text.slice(text.indexOf(FIN)).split('\n').slice(1).join('\n');
 
 test('las notas abren con los pasos del reenvio, antes de los datos', () => {
   const { content } = notasDe(postal());
@@ -29,9 +32,9 @@ test('las notas abren con los pasos del reenvio, antes de los datos', () => {
   assert.ok(content.indexOf('Reenviar') < content.indexOf('Jordi'), 'los pasos van antes que los datos');
 });
 
-test('los pasos avisan de quitar este mismo fichero antes de reenviar', () => {
-  const { content, filename } = notasDe(postal());
-  assert.match(content, new RegExp(filename.replace('.', '\\.')), 'el aviso nombra el fichero que hay que quitar');
+test('los pasos avisan de borrar este bloque antes de reenviar, hasta la linea que lo cierra', () => {
+  const { content } = notasDe(postal());
+  assert.match(content, /Borra este bloque entero/);
 });
 
 test('los pasos recuerdan cambiar el asunto, que Gmail no deja tocar al responder', () => {
@@ -66,30 +69,35 @@ test('solo en ManaBox se avisa del csv, que es el unico correo que lo lleva', ()
   assert.doesNotMatch(notasDe(postal()).content, /\.csv/);
 });
 
-test('las notas viajan como adjunto de texto, no dentro del cuerpo', () => {
+test('las notas van en el cuerpo, delante del saludo, y ya no como adjunto', () => {
   [postal(), mazo()].forEach((correo) => {
-    const notas = notasDe(correo);
-    assert.ok(notas, 'debe haber un adjunto de notas');
-    assert.match(notas.filename, /\.txt$/);
-    assert.match(notas.contentType, /text\/plain/);
+    assert.ok(!correo.attachments?.some(({ filename }) => filename.startsWith('notas-')), 'sin adjunto de notas');
+    assert.ok(correo.text.indexOf('Dice el cliente') < correo.text.indexOf('Hola'), 'texto: notas antes del saludo');
+    assert.ok(correo.html.indexOf('Dice el cliente') > -1, 'html: las notas tambien van');
+    assert.ok(correo.html.indexOf('Dice el cliente') < correo.html.indexOf('Hola'), 'html: notas antes del saludo');
+    assert.match(correo.html, /FIN DE LAS NOTAS/);
+  });
+});
+
+test('lo que queda debajo del cierre de las notas no lleva nada interno', () => {
+  [postal({ direccion }), mazo({ direccion })].forEach((correo) => {
+    const paraCliente = paraClienteDe(correo);
+    assert.match(paraCliente, /^\s*Hola/, 'justo despues del cierre empieza el correo del cliente');
+    assert.doesNotMatch(paraCliente, /Dice el cliente|Mercado|se paga el|Antes de reenviar/);
   });
 });
 
 // Un nombre con tilde salia partido: la NFD separa la tilde y luego se colaba de guion.
-test('las tildes del nombre no parten el nombre del fichero', () => {
-  assert.match(notasDe(postal({ nombre: 'Daniel Rodríguez' })).filename, /^notas-Daniel-Rodriguez\.txt$/);
+test('las tildes del nombre no parten el nombre del desglose', () => {
+  const [desglose] = mazo({ nombre: 'Daniel Rodríguez' }).attachments;
+  assert.equal(desglose.filename, 'desglose-Daniel-Rodriguez.csv');
 });
 
-test('el nombre del adjunto identifica al cliente, para no confundirlo entre varios', () => {
-  assert.match(notasDe(postal()).filename, /Jordi/i);
-  assert.match(notasDe(mazo()).filename, /Pepe/i);
-});
-
-test('el cuerpo ya no lleva el bloque de notas internas', () => {
-  [postal({ direccion }), mazo({ direccion })].forEach(({ html }) => {
-    assert.doesNotMatch(html, /notas-internas/);
-    assert.doesNotMatch(html, /borrar antes de reenviar/i);
-  });
+// El mensaje lo escribe el cliente: en el html no puede colarse como etiqueta.
+test('el mensaje del cliente se escapa en el html', () => {
+  const { html } = postal({ mensaje: '<b>hola</b>' });
+  assert.match(html, /&lt;b&gt;hola&lt;\/b&gt;/);
+  assert.doesNotMatch(html, /<b>hola<\/b>/);
 });
 
 test('el aviso de adjuntar la etiqueta no sale en ninguna de las dos vias', () => {
@@ -119,14 +127,14 @@ test('las notas de ManaBox llevan todos los datos del formulario y del presupues
   assert.match(content, /365,28|Mercado/, 'la valoracion que sustenta la oferta');
 });
 
-test('una direccion con otro codigo postal se marca en las notas adjuntas', () => {
+test('una direccion con otro codigo postal se marca en las notas', () => {
   const otra = { texto: 'Calle Mayor 1, 28002 Madrid\n46110 Godella', pareceIncompleta: false, tieneOtroCodigoPostal: true };
   const { content } = notasDe(postal({ direccion: otra }));
   assert.match(content, /otro c[oó]digo postal/i);
   assert.doesNotMatch(notasDe(postal({ direccion })).content, /otro c[oó]digo postal/i);
 });
 
-test('una direccion dudosa se marca en las notas adjuntas', () => {
+test('una direccion dudosa se marca en las notas', () => {
   const { content } = notasDe(postal({ direccion: { texto: 'Madrid', pareceIncompleta: true } }));
   assert.match(content, /revisar|incompleta/i);
 });
@@ -135,8 +143,8 @@ test('sin mensaje del cliente las notas lo dicen en vez de dejar un hueco', () =
   assert.match(notasDe(postal({ mensaje: '' })).content, /\(nada\)/);
 });
 
-test('el desglose csv de ManaBox sigue viajando junto a las notas', () => {
+test('el desglose csv de ManaBox sigue viajando como adjunto', () => {
   const { attachments } = mazo();
-  assert.equal(attachments.length, 2);
+  assert.equal(attachments.length, 1);
   assert.ok(attachments.some(({ filename }) => filename.endsWith('.csv')));
 });

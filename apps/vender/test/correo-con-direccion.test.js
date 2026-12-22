@@ -4,6 +4,8 @@ const { componerCorreo } = require('../lib/lead');
 const { componerCorreoMazo } = require('../lib/correo-manabox');
 const { leerDireccion } = require('../lib/direccion');
 
+const notasDe = ({ text }) => text.slice(0, text.indexOf('FIN DE LAS NOTAS'));
+
 const postal = (extra = {}) => componerCorreo({
   nombre: 'Jordi', email: 'jordi@correo.com', codigoPostal: { codigo: '46110', localidad: 'Godella' }, provincia: 'Valencia',
   tipo: 'mazos-albumes', volumen: '500-1000', mensaje: 'varios mazos',
@@ -25,9 +27,8 @@ test('con direccion el correo ya no la pide y habla de la etiqueta adjunta', () 
   assert.match(html, /Correos/);
 });
 
-test('la direccion aparece en las notas adjuntas, para copiarla a Correos', () => {
-  const [notas] = postal({ direccion }).attachments;
-  assert.match(notas.content, /Godella/);
+test('la direccion aparece en las notas, para copiarla a Correos', () => {
+  assert.match(notasDe(postal({ direccion })), /Godella/);
 });
 
 test('el asunto avisa de que hay direccion, para distinguirlo de un vistazo', () => {
@@ -36,8 +37,7 @@ test('el asunto avisa de que hay direccion, para distinguirlo de un vistazo', ()
 });
 
 test('una direccion dudosa se marca en las notas', () => {
-  const [notas] = postal({ direccion: { texto: 'Madrid', pareceIncompleta: true } }).attachments;
-  assert.match(notas.content, /revisar|incompleta/i);
+  assert.match(notasDe(postal({ direccion: { texto: 'Madrid', pareceIncompleta: true } })), /revisar|incompleta/i);
 });
 
 test('la via de ManaBox se comporta igual', () => {
@@ -75,9 +75,9 @@ test('el asunto de ManaBox lleva la localidad aunque no haya direccion', () => {
 
 test('las notas de ManaBox llevan el codigo postal', () => {
   const lead = { nombre: 'Ana', email: 'a@x.es', codigoPostal: { codigo: '46110', localidad: null }, url: 'https://manabox.app/decks/A', idMazo: 'A', mensaje: '' };
-  const { attachments } = componerCorreoMazo({
+  const correo = componerCorreoMazo({
     lead, mazo: { nombre: 'M', formato: 'C' },
     cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }]
   });
-  assert.match(attachments[0].content, /C[oó]digo postal: 46110\n/);
+  assert.match(notasDe(correo), /C[oó]digo postal: 46110\n/);
 });

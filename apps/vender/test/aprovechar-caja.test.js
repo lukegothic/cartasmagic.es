@@ -21,6 +21,9 @@ const manabox = (extra = {}) => componerCorreoMazo({
   cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }]
 });
 
+// Las notas internas van encima y mencionan pesos y cartas: aqui solo cuenta lo que lee el cliente.
+const paraCliente = (cuerpo) => cuerpo.slice(cuerpo.indexOf('FIN DE LAS NOTAS'));
+
 // Las cuatro combinaciones: las dos vias, con la etiqueta ya adjunta y pidiendo todavia la
 // direccion. El cliente decide que mete en la caja en cualquiera de las cuatro.
 const CORREOS = [
@@ -33,7 +36,7 @@ const CORREOS = [
 CORREOS.forEach(([caso, componer]) => {
   test(`invita a llenar la caja (${caso})`, () => {
     const { html, text } = componer();
-    [html, text].forEach((cuerpo) => {
+    [html, text].map(paraCliente).forEach((cuerpo) => {
       assert.match(cuerpo, /1\.000 cartas/, 'dice cuantas cartas caben, que 2 kg no lo dice');
       assert.match(cuerpo, /foils/i);
       assert.match(cuerpo, /raras/i);
@@ -45,7 +48,7 @@ CORREOS.forEach(([caso, componer]) => {
 // cartas hay que decir de antemano que se pagan aparte, o parece que van de regalo.
 test('en ManaBox se explica que lo que venga de mas se valora aparte', () => {
   const { html, text } = manabox({ direccion });
-  [html, text].forEach((cuerpo) => assert.match(cuerpo, /aparte/i));
+  [html, text].map(paraCliente).forEach((cuerpo) => assert.match(cuerpo, /aparte/i));
 });
 
 // El parrafo habla del tamaño de la caja, asi que los limites tienen que estar dichos antes
@@ -53,7 +56,7 @@ test('en ManaBox se explica que lo que venga de mas se valora aparte', () => {
 CORREOS.forEach(([caso, componer]) => {
   test(`los limites del paquete van antes de la invitacion (${caso})`, () => {
     const { html, text } = componer();
-    [html, text].forEach((cuerpo) => {
+    [html, text].map(paraCliente).forEach((cuerpo) => {
       assert.match(cuerpo, /2 kg/);
       assert.ok(cuerpo.indexOf('2 kg') < cuerpo.indexOf('1.000 cartas'));
     });
@@ -62,6 +65,6 @@ CORREOS.forEach(([caso, componer]) => {
 
 // Va despues de los pasos del envio: primero como se manda, luego que conviene meter.
 test('la invitacion va detras de la etiqueta, no delante', () => {
-  const { html } = postal({ direccion });
+  const html = paraCliente(postal({ direccion }).html);
   assert.ok(html.indexOf('oficina de Correos') < html.indexOf('1.000 cartas'));
 });

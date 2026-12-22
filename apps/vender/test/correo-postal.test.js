@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const { componerCorreo } = require('../lib/lead');
 const { leerDireccion } = require('../lib/direccion');
 
+const notasDe = ({ text }) => text.slice(0, text.indexOf('FIN DE LAS NOTAS'));
+const paraClienteDe = ({ text }) => text.slice(text.indexOf('FIN DE LAS NOTAS'));
+
 const base = {
   nombre: 'Jordi', email: 'jordi@correo.com', codigoPostal: { codigo: '46110', localidad: 'Godella' },
   volumen: '500-1000', mensaje: 'varios mazos de Commander'
@@ -27,9 +30,9 @@ test('sin localidad conocida el asunto lleva el codigo postal', () => {
   assert.match(c.subject, /46110/);
 });
 
-test('el codigo postal va en las notas adjuntas', () => {
-  const [notas] = componerCorreo(base).attachments;
-  assert.match(notas.content, /C[oó]digo postal: 46110 Godella/);
+test('el codigo postal va en las notas', () => {
+  const notas = notasDe(componerCorreo(base));
+  assert.match(notas, /C[oó]digo postal: 46110 Godella/);
 });
 
 test('el asunto lleva la localidad cuando el cliente ha dejado la direccion', () => {
@@ -63,12 +66,11 @@ test('deja claro que la devolucion la paga quien rechaza', () => {
   assert.match(html, /10 €/);
 });
 
-test('lo que dijo el cliente va en las notas adjuntas, no en el cuerpo', () => {
-  const { html, attachments } = componerCorreo(base);
-  const [notas] = attachments;
-  assert.doesNotMatch(html, /varios mazos de Commander/);
-  assert.match(notas.content, /varios mazos de Commander/);
-  assert.match(notas.content, /Entre 500/, 'el volumen es informacion para ti');
+test('lo que dijo el cliente va en las notas, no en la parte del cliente', () => {
+  const correo = componerCorreo(base);
+  assert.doesNotMatch(paraClienteDe(correo), /varios mazos de Commander/);
+  assert.match(notasDe(correo), /varios mazos de Commander/);
+  assert.match(notasDe(correo), /Entre 500/, 'el volumen es informacion para ti');
 });
 
 test('sigue habiendo texto plano con lo esencial', () => {

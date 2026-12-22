@@ -19,10 +19,13 @@ const manabox = (cantidad, extra = {}) => componerCorreoMazo({
   cartas: [{ nombre: 'x', cantidad, esFoil: false, set: 's', rareza: 'r', precio: 1 }]
 });
 
+// Las notas internas van encima y mencionan pesos y cartas: aqui solo cuenta lo que lee el cliente.
+const paraCliente = (cuerpo) => cuerpo.slice(cuerpo.indexOf('FIN DE LAS NOTAS'));
+
 const comprobar = (caso, componer, { lleva, noLleva }) =>
   test(caso, () => {
     const { html, text } = componer();
-    [html, text].forEach((cuerpo) => {
+    [html, text].map(paraCliente).forEach((cuerpo) => {
       lleva.forEach((patron) => assert.match(cuerpo, patron));
       noLleva.forEach((patron) => assert.doesNotMatch(cuerpo, patron));
     });

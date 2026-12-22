@@ -17,9 +17,12 @@ const FIRMA = {
   url: (campana) => enlaceCorreo('https://vendercartasmagic.es', campana)
 };
 
-// Los pasos van dentro del adjunto y no en el correo porque el adjunto es lo unico que se
-// borra siempre antes de reenviar: si se cuelan, se cuelan con el fichero entero.
+// Las notas van arriba del todo en el cuerpo, para leer lo que dice el cliente sin abrir
+// nada. Se borran a mano al reenviar, asi que el bloque abre y cierra con una linea que no
+// se puede confundir con el correo del cliente.
 const PASOS_REENVIO = {
+  inicio: 'NOTAS INTERNAS: BORRAR ANTES DE REENVIAR',
+  fin: 'FIN DE LAS NOTAS: BORRAR HASTA AQUÍ',
   titulo: 'Antes de reenviar',
   // Gmail no deja tocar el asunto al responder, y ademas cita el cuerpo. Con reenviar no
   // pasa ninguna de las dos cosas.
@@ -28,7 +31,7 @@ const PASOS_REENVIO = {
     'Copia el asunto de aquí abajo: el de este correo es para tu bandeja, no para el cliente',
     'Pon la dirección del cliente en Para, la tienes más abajo'
   ],
-  quitarNotas: (fichero) => `Quita este fichero (${fichero}) de los adjuntos: lleva lo que pagas`,
+  borrarNotas: 'Borra este bloque entero, desde la primera línea hasta la que lo cierra: lleva lo que pagas',
   quitarCsv: (fichero) => `Decide si el desglose (${fichero}) va al cliente`,
   quitarManabox: (fichero) => `Quita la lista original (${fichero}) de los adjuntos: es para cargarla en mtginvestor`,
   adjuntarEtiqueta: 'Adjunta la etiqueta de Correos, que este cliente ya ha dejado dirección',

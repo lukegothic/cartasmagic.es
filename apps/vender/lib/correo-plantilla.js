@@ -1,5 +1,5 @@
-// Cascaron comun de los correos que se reenvian al cliente. El cuerpo es solo lo que el
-// cliente debe leer: los datos del formulario viajan aparte, como adjunto (ver notas.js).
+// Cascaron comun de los correos que se reenvian al cliente. Arriba van las notas internas,
+// que se borran al reenviar (ver notas.js), y debajo lo que el cliente debe leer.
 //
 // Aqui vive la maquetacion, no la prosa: el texto de los correos esta en textos-correo.js.
 const { FIRMA, LIMITES_PAQUETE, PLAZO_ETIQUETA, APROVECHAR_CAJA, ETIQUETA, PEDIR_DIRECCION } = require('./textos-correo');
@@ -17,9 +17,14 @@ const firmaHtml = (campana) =>
 
 const firmaTexto = () => [FIRMA.despedida, FIRMA.nombre, FIRMA.sitio];
 
-const envolver = (cuerpo, campana) => `<!doctype html>
+// Fuera de la tarjeta del cliente y en rojo, para que no se pueda reenviar sin verlo.
+const notasHtml = (notas) =>
+  `<div style="max-width:600px;margin:0 auto 24px;background:#fff;border:2px solid #c62828;border-radius:8px;padding:16px;font-family:monospace;font-size:13px;white-space:pre-wrap;">${escaparHtml(notas)}</div>`;
+
+const envolver = (cuerpo, campana, notas) => `<!doctype html>
 <html lang="es">
 <body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;color:#333;">
+${notasHtml(notas)}
 <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:8px;padding:32px;">
 ${cuerpo}
 
