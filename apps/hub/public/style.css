@@ -632,6 +632,29 @@ footer p {
     margin: 1.5rem 0 0.75rem;
 }
 
+/* Una carta a todo el ancho del articulo ocupa mas de una pantalla. El aspect-ratio reserva
+   el hueco antes de que cargue, y el radio es el de una carta de verdad. */
+.articulo-cuerpo img[src*="/cartas/"] {
+    aspect-ratio: 672 / 936;
+    max-width: 18rem;
+    margin-inline: auto;
+    border: 0;
+    border-radius: 4.75% / 3.4%;
+}
+
+.articulo-cuerpo .comparacion {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+}
+
+.articulo-cuerpo .comparacion img {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-inline: 0;
+}
+
 .articulo-cuerpo .pie-de-foto {
     font-size: 0.88rem;
     color: var(--text-secondary);

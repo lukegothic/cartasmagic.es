@@ -13,6 +13,8 @@ const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
 // articulo, para no depender de que quien escribe se acuerde de ponerlos.
 const VENDER = 'https://vendercartasmagic.es';
 
+const PUBLICO = path.join(__dirname, '..', 'public');
+
 const enlaceMedido = (md_, campana) => {
   const original =
     md_.renderer.rules.link_open ||
@@ -51,10 +53,33 @@ const esParrafoDeSoloImagen = (tokens, i) => {
     contenido?.type === 'inline' &&
     contenido.children?.length > 0 &&
     contenido.children.every(
-      (hijo) => hijo.type === 'image' || (hijo.type === 'text' && hijo.content.trim() === '')
+      (hijo) =>
+        hijo.type === 'image' ||
+        hijo.type === 'softbreak' ||
+        (hijo.type === 'text' && hijo.content.trim() === '')
     )
   );
 };
+
+const imagenesDe = (tokens, i) => tokens[i + 1].children.filter(({ type }) => type === 'image');
+
+const esFotoSinPublicar = (tokens, i, publico) =>
+  esParrafoDeSoloImagen(tokens, i) &&
+  imagenesDe(tokens, i).every((imagen) => {
+    const src = imagen.attrGet('src');
+    return src.endsWith('.pendiente.svg') && !fs.existsSync(path.join(publico, src));
+  });
+
+// .dockerignore deja los marcadores fuera de produccion. Alli la foto pendiente se omite
+// con su pie, que sin la foto comenta algo que no se ve.
+md.core.ruler.push('fotos_sin_publicar', ({ tokens, env }) => {
+  for (let i = tokens.length - 1; i >= 0; i -= 1) {
+    if (!esFotoSinPublicar(tokens, i, env.publico)) continue;
+    const llevaPie =
+      tokens[i + 3]?.type === 'paragraph_open' && !esParrafoDeSoloImagen(tokens, i + 3);
+    tokens.splice(i, llevaPie ? 6 : 3);
+  }
+});
 
 const parrafoOriginal =
   md.renderer.rules.paragraph_open ||
@@ -67,6 +92,9 @@ md.renderer.rules.paragraph_open = (tokens, i, opciones, env, self) => {
   // Dos fotos seguidas no se comentan entre si: la segunda no es el pie de la primera.
   if (i >= 3 && esParrafoDeSoloImagen(tokens, i - 3) && !esParrafoDeSoloImagen(tokens, i)) {
     tokens[i].attrSet('class', 'pie-de-foto');
+  }
+  if (esParrafoDeSoloImagen(tokens, i) && imagenesDe(tokens, i).length > 1) {
+    tokens[i].attrSet('class', 'comparacion');
   }
   return parrafoOriginal(tokens, i, opciones, env, self);
 };
@@ -94,7 +122,7 @@ const formatearFecha = (fecha) =>
 
 // Devuelve null en vez de lanzar: una entrada a medio generar se descarta y el resto
 // del blog sigue publicandose.
-const leerEntrada = (directorio, fichero) => {
+const leerEntrada = (directorio, fichero, publico) => {
   const slug = path.basename(fichero, '.md');
   if (!SLUG_VALIDO.test(slug)) return null;
 
@@ -120,26 +148,26 @@ const leerEntrada = (directorio, fichero) => {
     fecha,
     fechaLegible: formatearFecha(fecha),
     keywords: keywords || '',
-    html: renderizar(content, `articulo-${slug}`)
+    html: renderizar(content, `articulo-${slug}`, publico)
   };
 };
 
 // El renderizador se configura por articulo porque la campana cambia con el slug.
-const renderizar = (texto, campana) => {
+const renderizar = (texto, campana, publico) => {
   const anterior = md.renderer.rules.link_open;
   md.renderer.rules.link_open = enlaceMedido(md, campana);
-  const html = md.render(texto);
+  const html = md.render(texto, { publico });
   md.renderer.rules.link_open = anterior;
   return html;
 };
 
-const leerEntradas = (directorio) => {
+const leerEntradas = (directorio, publico = PUBLICO) => {
   if (!fs.existsSync(directorio)) return [];
 
   return fs
     .readdirSync(directorio)
     .filter((fichero) => fichero.endsWith('.md'))
-    .map((fichero) => leerEntrada(directorio, fichero))
+    .map((fichero) => leerEntrada(directorio, fichero, publico))
     .filter(Boolean)
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
 };

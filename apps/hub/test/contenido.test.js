@@ -253,6 +253,52 @@ test('no marca como pie una imagen que sigue a otra imagen', () => {
   assert.match(entrada.html, /<p class="pie-de-foto">Pie de la segunda\.<\/p>/);
 });
 
+const CABECERA = '---\ntitulo: T\ndescripcion: d\nfecha: 2026-09-05\n---\n\n';
+
+const FOTO_PENDIENTE =
+  CABECERA +
+  'Antes.\n\n![Una foto](/blog/a/foto.pendiente.svg)\n\nPie de la foto.\n\nDespues.\n';
+
+// El marcador no llega a produccion, asi que alli su etiqueta pinta una imagen rota con un
+// pie que comenta algo que no se ve.
+test('omite la foto pendiente y su pie cuando el marcador no esta publicado', () => {
+  const [entrada] = leerEntradas(conDirectorio({ 'a.md': FOTO_PENDIENTE }), conDirectorio({}));
+
+  assert.equal(entrada.html, '<p>Antes.</p>\n<p>Despues.</p>\n');
+});
+
+test('no se lleva el titular que sigue a una foto pendiente sin pie', () => {
+  const dir = conDirectorio({
+    'a.md': CABECERA + '![Una foto](/blog/a/foto.pendiente.svg)\n\n## Titular\n\nTexto.\n'
+  });
+
+  const [entrada] = leerEntradas(dir, conDirectorio({}));
+
+  assert.equal(entrada.html, '<h2>Titular</h2>\n<p>Texto.</p>\n');
+});
+
+test('enseña la foto pendiente cuando el marcador existe', () => {
+  const publico = conDirectorio({});
+  fs.mkdirSync(path.join(publico, 'blog', 'a'), { recursive: true });
+  fs.writeFileSync(path.join(publico, 'blog', 'a', 'foto.pendiente.svg'), '<svg/>');
+
+  const [entrada] = leerEntradas(conDirectorio({ 'a.md': FOTO_PENDIENTE }), publico);
+
+  assert.match(entrada.html, /foto\.pendiente\.svg/);
+  assert.match(entrada.html, /<p class="pie-de-foto">Pie de la foto\.<\/p>/);
+});
+
+test('dos imagenes en el mismo parrafo son una comparacion y conservan su pie', () => {
+  const dir = conDirectorio({
+    'a.md': CABECERA + '![Una](/blog/a/1.webp)\n![Otra](/blog/a/2.webp)\n\nPie de las dos.\n'
+  });
+
+  const [entrada] = leerEntradas(dir);
+
+  assert.match(entrada.html, /<p class="comparacion"><img[^>]+1\.webp[^>]+>\s*<img[^>]+2\.webp/);
+  assert.match(entrada.html, /<p class="pie-de-foto">Pie de las dos\.<\/p>/);
+});
+
 // Una entrada que no se lee se descarta sin avisar y su URL pasa a dar 404 en produccion.
 test('publica todos los articulos del directorio de contenido real', () => {
   const directorio = path.join(__dirname, '..', 'content');

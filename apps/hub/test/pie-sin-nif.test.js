@@ -29,3 +29,9 @@ test('el enlace del pie apunta al aviso legal con medicion', () => {
   assert.equal(url.origin + url.pathname, 'https://vendercartasmagic.es/aviso-legal');
   assert.equal(url.searchParams.get('utm_campaign'), 'pie-legal');
 });
+
+// Los articulos enseñan cartas enteras, asi que el sitio tiene que decir de quien es la marca.
+test('el pie reconoce la marca de Wizards of the Coast', () => {
+  assert.match(PIE.marca, /Wizards of the Coast LLC/);
+  assert.match(layout, /<%= textos\.PIE\.marca %>/);
+});

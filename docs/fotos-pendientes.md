@@ -1,6 +1,6 @@
 # Fotos pendientes
 
-Once fotos por hacer, repartidas en cuatro artículos. La lista está agrupada por montaje,
+Diez fotos por hacer, repartidas en tres artículos. La lista está agrupada por montaje,
 no por artículo: cada bloque se resuelve de una sentada sin tocar la cámara entre foto y
 foto, y las fotos de un mismo bloque acaban en artículos diferentes.
 
@@ -30,8 +30,8 @@ Ese sufijo es lo que los mantiene fuera de producción: `.dockerignore` deja fue
 imagen todo lo que acabe en `.pendiente.svg`, así que el marcador se ve en la máquina de
 trabajo y no llega al servidor. Al cambiar el sufijo hay que cambiar también la regla de ahí.
 
-La contrapartida hay que saberla: mientras la foto no esté, en el sitio publicado ese hueco
-sale como una imagen rota. El marcador solo arregla la revisión antes de publicar.
+Mientras la foto no esté, el sitio publicado omite la imagen y su pie. El hueco solo se ve en
+local.
 
 Al hacer la foto de verdad hay que copiar el JPEG a su ruta, borrar la línea de la lista,
 borrar el marcador y cambiar la extensión en la etiqueta del artículo. Las cuatro cosas: si
@@ -118,17 +118,7 @@ la carta hasta que el brillo se vea sin quemar la ilustración.
 Si no hay seis acabados de una misma carta a mano, sirven tres o cuatro. Lo que tiene que
 quedar claro es que son la misma carta con brillos diferentes, no cartas distintas.
 
-## Bloque 4: bordes y ediciones antiguas
-
-- [ ] `/blog/que-colecciones-antiguas-valen-dinero/portada-borde-blanco-y-negro.jpg`
-  **Dónde:** portada de que-colecciones-antiguas, antes de la regla del borde.
-  **Qué:** dos cartas de los noventa lado a lado, una de borde blanco y otra de borde
-  negro, enteras y vistas de frente. Es la única distinción que el artículo pide aprender.
-
-Las dos con el mismo desgaste aparente, si se puede: la foto tiene que hablar del borde, no
-del estado.
-
-## Bloque 5: cartas sobre la mesa
+## Bloque 4: cartas sobre la mesa
 
 Las dos tomas de ambiente. Son las únicas que no documentan un detalle, así que aquí manda
 que la escena resulte creíble.

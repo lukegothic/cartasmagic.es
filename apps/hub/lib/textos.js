@@ -23,7 +23,8 @@ const PIE = {
   titular: 'Iván (ivan-the-seller), Navarra',
   avisoLegal: 'Aviso legal y condiciones',
   correo: 'contacto@cartasmagic.es',
-  cookies: 'Configurar cookies'
+  cookies: 'Configurar cookies',
+  marca: 'Magic: The Gathering es una marca registrada de Wizards of the Coast LLC. Este sitio no está asociado ni patrocinado por Wizards of the Coast.'
 };
 
 // Aceptar y rechazar llevan el mismo peso a proposito: la AEPD no admite que rechazar

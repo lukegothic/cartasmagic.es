@@ -30,12 +30,24 @@ Exalted Angel es un ejemplo limpio:
 | Onslaught (2002) | 30,72 euros |
 | Murders at Karlov Manor Commander (2024) | 1,96 euros |
 
+![Exalted Angel de Onslaught, con el marco antiguo](/blog/como-saber-cuanto-vale-una-carta-magic/cartas/exalted-angel-onslaught.webp)
+![Exalted Angel de Murders at Karlov Manor Commander, con el marco moderno](/blog/como-saber-cuanto-vale-una-carta-magic/cartas/exalted-angel-karlov-manor.webp)
+
+Onslaught, a la izquierda, y Karlov Manor, a la derecha. La ilustración es la misma y solo
+cambia el marco.
+
 Es la misma carta. La diferencia es que la primera se imprimió una vez, hace más de
 veinte años, y la segunda entró en un producto reciente que se fabricó en cantidad.
 
 Scalding Tarn lleva el caso al extremo: **once ediciones diferentes**, desde los 27 euros
 de la versión de Zendikar hasta los 244 de la Zendikar Expeditions. Sin mirar el símbolo
 de la edición no hay forma de saber cuál tienes.
+
+![Scalding Tarn de Zendikar](/blog/como-saber-cuanto-vale-una-carta-magic/cartas/scalding-tarn-zendikar.webp)
+![Scalding Tarn de Zendikar Expeditions](/blog/como-saber-cuanto-vale-una-carta-magic/cartas/scalding-tarn-expeditions.webp)
+
+La de Zendikar, a la izquierda, y la de Zendikar Expeditions, a la derecha. El símbolo de la
+edición está en el lateral derecho, bajo la ilustración.
 
 Si lo que tienes es una colección antigua, la guía sobre [qué ediciones antiguas valen
 dinero](/blog/que-colecciones-antiguas-valen-dinero) explica cómo reconocerlas a simple
@@ -51,6 +63,12 @@ Guardianship, en Commander Masters y solo en esa caja:
 | Normal | 48,63 euros |
 | Marco invertido | 69,28 euros |
 | Marco invertido en foil | 110,66 euros |
+
+![Fierce Guardianship de Commander Masters, versión normal](/blog/como-saber-cuanto-vale-una-carta-magic/cartas/fierce-guardianship-normal.webp)
+![Fierce Guardianship de Commander Masters, versión con el marco invertido](/blog/como-saber-cuanto-vale-una-carta-magic/cartas/fierce-guardianship-marco-invertido.webp)
+
+La versión normal, a la izquierda, y la del marco invertido, a la derecha. Las dos son de
+Commander Masters.
 
 Del mismo set, la misma carta, tres precios. Las versiones especiales salen en menos
 sobres, y esa escasez es todo el motivo de la diferencia.

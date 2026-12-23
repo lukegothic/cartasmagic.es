@@ -19,9 +19,10 @@ por kilos.
 La buena noticia es que separar unas de otras no exige saber de Magic. Basta con mirar el
 borde.
 
-![Dos cartas Magic de los noventa juntas, una con el borde blanco y otra con el borde negro](/blog/que-colecciones-antiguas-valen-dinero/portada-borde-blanco-y-negro.pendiente.svg)
+![Lightning Bolt de Revised, con el borde blanco](/blog/que-colecciones-antiguas-valen-dinero/cartas/lightning-bolt-revised.webp)
+![Lightning Bolt de Beta, con el borde negro](/blog/que-colecciones-antiguas-valen-dinero/cartas/lightning-bolt-beta.webp)
 
-El color del borde ayuda a situar la edición, pero por sí solo no dice si una carta vale
+La misma carta en Revised, a la izquierda, y en Beta, a la derecha. El color del borde ayuda a situar la edición, pero por sí solo no dice si una carta vale
 dinero.
 
 ## La regla del borde
@@ -46,6 +47,12 @@ carta reeditada en 2010.
 Si abres una caja y todas las cartas tienen el marco moderno, la colección puede valer
 dinero, pero será por cartas concretas, no por antigüedad.
 
+![Serra Angel de la Séptima Edición, con el marco antiguo](/blog/que-colecciones-antiguas-valen-dinero/cartas/serra-angel-septima.webp)
+![Serra Angel de la Octava Edición, con el marco moderno](/blog/que-colecciones-antiguas-valen-dinero/cartas/serra-angel-octava.webp)
+
+La misma carta con el marco antiguo de la Séptima, a la izquierda, y con el moderno de la
+Octava, a la derecha. Cambian la letra del nombre y el recuadro de la ilustración.
+
 ## Las cartas Magic antiguas que sí valen dinero
 
 Todo lo publicado hasta Scourge incluida. Eso cubre las ediciones básicas antiguas
@@ -57,6 +64,11 @@ Onslaught y compañía.
 de las antiguas, y sigue siendo premium: es donde vivían las tierras duales, que hoy son
 de las cartas más caras del juego. Si alguien te dice que las ediciones básicas no valen
 nada, Revised es la excepción.
+
+![Underground Sea de Revised, una de las tierras duales](/blog/que-colecciones-antiguas-valen-dinero/cartas/underground-sea-revised.webp)
+
+Underground Sea de Revised, una de las tierras duales. Tiene el borde blanco y ningún
+símbolo de edición.
 
 ## Las que se imprimieron sin parar
 
@@ -101,6 +113,12 @@ hay que mirar la última línea de la carta, debajo del nombre del ilustrador:
 - **Pone "Wizards of the Coast" con el año 1995 o 1997:** es Cuarta o Quinta Edición.
 - **Solo aparece el nombre del ilustrador:** puede ser Alpha, Beta, Unlimited o Revised, y
   merece la pena mirarla con calma.
+
+![Counterspell de Revised, sin año en la última línea](/blog/que-colecciones-antiguas-valen-dinero/cartas/counterspell-revised.webp)
+![Counterspell de la Cuarta Edición, con el año 1995 en la última línea](/blog/que-colecciones-antiguas-valen-dinero/cartas/counterspell-cuarta.webp)
+
+Revised, a la izquierda, y Cuarta, a la derecha. La ilustración es la misma: lo que las
+separa es la línea con el año 1995, abajo del todo.
 
 **El borde blanco tampoco basta para descartar una carta.** Lo llevan la Cuarta, la Quinta,
 la Sexta y la Séptima, pero también Unlimited y Revised, que es donde están las tierras
