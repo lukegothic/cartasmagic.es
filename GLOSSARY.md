@@ -21,6 +21,13 @@ _Avoid_: dueño, right domain
 **Buy intent**:
 A query from someone who wants to buy cards. Deliberately owned by neither domain.
 
+## Cards
+
+**Printing**:
+One card as released in a specific edition and version, with its own price. Two printings can share the same illustration.
+_Spanish_: edición, versión
+_Avoid_: impresión (in the articles it means print quality), copy
+
 ## Report
 
 **Report**:
