@@ -21,7 +21,8 @@ borde.
 
 ![Dos cartas Magic de los noventa juntas, una con el borde blanco y otra con el borde negro](/blog/que-colecciones-antiguas-valen-dinero/portada-borde-blanco-y-negro.pendiente.svg)
 
-La diferencia que más dinero mueve en una colección antigua se ve sin leer nada.
+El color del borde ayuda a situar la edición, pero por sí solo no dice si una carta vale
+dinero.
 
 ## La regla del borde
 
@@ -85,19 +86,25 @@ edición básica y casi con total seguridad no vale nada:
 
 | Símbolo | Edición | Valor |
 |---|---|---|
-| IV | Cuarta Edición | Bulk |
-| V | Quinta Edición | Bulk |
 | VI | Sexta Edición | Bulk |
 | 7 | Séptima Edición | Bulk |
 | 8, 9, X | Octava, Novena, Décima | Bulk |
 | M10, M11, M12... | Serie Magic 2010 en adelante | Bulk |
 
-Las ediciones que sí valen no llevan números: llevan símbolos con dibujo, distintos en
-cada expansión.
+Las expansiones antiguas que sí valen no llevan números: llevan símbolos con dibujo,
+distintos en cada una.
 
-Hay un atajo adicional: **Quinta, Sexta y Séptima tienen el borde blanco**. Si ves una
-carta de aspecto antiguo con el borde blanco en lugar de negro, es de una edición básica
-y no vale nada.
+**Si no hay ningún símbolo, no la descartes.** En inglés no lo llevan ni Alpha, Beta,
+Unlimited y Revised, que se pagan, ni la Cuarta y la Quinta, que son bulk. Para separarlas
+hay que mirar la última línea de la carta, debajo del nombre del ilustrador:
+
+- **Pone "Wizards of the Coast" con el año 1995 o 1997:** es Cuarta o Quinta Edición.
+- **Solo aparece el nombre del ilustrador:** puede ser Alpha, Beta, Unlimited o Revised, y
+  merece la pena mirarla con calma.
+
+**El borde blanco tampoco basta para descartar una carta.** Lo llevan la Cuarta, la Quinta,
+la Sexta y la Séptima, pero también Unlimited y Revised, que es donde están las tierras
+duales.
 
 ## El error más caro
 
