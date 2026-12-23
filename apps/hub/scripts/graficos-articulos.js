@@ -29,16 +29,11 @@ const ACABADOS = [
 // La misma tabla aparece en dos articulos, asi que el grafico se escribe en los dos sitios
 // desde una sola definicion. Se pinta lo que la carta PIERDE, no lo que conserva: asi la
 // celda mas oscura es la peor noticia, que es lo que dice el texto de los dos articulos.
+// Es el complemento de FACTORES_ESTADO (apps/vender/lib/presupuesto.js): si alli cambia un
+// factor, hay que cambiarlo aqui y en las tablas de los dos articulos.
 const PERDIDA = {
-  columnas: ['EX', 'GD', 'LP o peor'],
-  filas: [
-    { etiqueta: 'Menos de 15 euros', valores: [20, 30, 50] },
-    { etiqueta: 'De 15 a 25 euros', valores: [15, 30, 50] },
-    { etiqueta: 'De 25 a 100 euros', valores: [15, 25, 35] },
-    { etiqueta: 'Más de 100 euros', valores: [10, 20, 30] },
-    { etiqueta: 'Alpha, Beta y Unlimited', valores: [20, 40, 60] },
-    { etiqueta: 'Foils', valores: [25, 50, 70] }
-  ]
+  columnas: ['EX', 'GD', 'LP', 'PL', 'PO'],
+  filas: [{ etiqueta: 'Cualquier carta', valores: [15, 30, 45, 60, 75] }]
 };
 
 const escribir = (slug, nombre, svg) => {

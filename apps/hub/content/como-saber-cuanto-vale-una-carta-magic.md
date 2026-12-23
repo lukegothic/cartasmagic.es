@@ -80,28 +80,26 @@ encuentres por internet está por encima de lo que vale.
 
 ## 4. El estado
 
-El desgaste descuenta, y descuenta más cuanto más cara es la carta. Estos son los
-porcentajes que aplicamos sobre el precio de una carta en estado NM:
+El desgaste descuenta, y en una carta cara son más euros. Estos son los porcentajes que
+aplicamos sobre el precio de una carta en estado NM:
 
-| Precio de la carta | EX | GD | LP o peor |
-|---|---|---|---|
-| Menos de 15 euros | 80 % | 70 % | 50 % |
-| De 15 a 25 euros | 85 % | 70 % | 50 % |
-| De 25 a 100 euros | 85 % | 75 % | 65 % |
-| Más de 100 euros | 90 % | 80 % | 70 % |
-| Alpha, Beta y Unlimited | 80 % | 60 % | 40 % |
-| Foils | 75 % | 50 % | 30 % |
+| Estado | Valor que conserva |
+|---|---|
+| NM | 100 % |
+| EX | 85 % |
+| GD | 70 % |
+| LP | 55 % |
+| PL | 40 % |
+| PO | 25 % |
 
-![Mapa de la tabla de descuentos: cuanto más oscura la celda, más valor pierde la carta, y la fila de los foils es la más oscura](/blog/como-saber-cuanto-vale-una-carta-magic/descuento-por-estado.svg)
+![Mapa de la tabla de descuentos: cuanto más oscura la celda, más valor pierde la carta, desde el 15 % en EX hasta el 75 % en PO](/blog/como-saber-cuanto-vale-una-carta-magic/descuento-por-estado.svg)
 
 El mapa enseña la otra cara de la tabla: lo que la carta pierde. Cuanto más oscura la
-celda, más se descuenta. La fila de los foils es la que más se oscurece.
+celda, más se descuenta.
 
-Dos cosas llaman la atención de esta tabla. La primera es que **una carta cara aguanta
-mejor el desgaste**: un ejemplar de más de 100 euros en estado GD conserva el 80 % de su
-valor, mientras que uno de menos de 15 euros en el mismo estado se queda en el 70 %. La
-segunda es que **los foils son mucho más frágiles en precio**: un foil en LP vale menos de
-un tercio de lo que valdría en NM.
+El porcentaje ajusta el precio de mercado de la carta, no es lo que pagamos por ella:
+sobre ese valor ya ajustado se aplica después nuestra tarifa de compra. Las cartas de
+menos de 50 céntimos van aparte, porque se pagan por unidad y no por su precio.
 
 Qué significa cada categoría está explicado en la [guía sobre el estado de las
 cartas](/blog/estado-de-la-carta-nm-ex-gd-lp).

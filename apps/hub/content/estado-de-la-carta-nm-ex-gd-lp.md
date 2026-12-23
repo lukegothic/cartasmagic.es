@@ -12,19 +12,21 @@ no. En una colección cara puede mover el precio final más que cualquier otro f
 
 ![Cuatro ejemplares de la misma carta Magic alineados, del mejor al peor estado](/blog/estado-de-la-carta-nm-ex-gd-lp/portada-cuatro-estados.pendiente.svg)
 
-Las cuatro categorías, una al lado de otra.
+Las cuatro categorías más habituales, una al lado de otra.
 
-## Las cuatro categorías
+## Las categorías
 
-En Europa se usan cuatro niveles. Cardmarket, que es la referencia de precios en España,
-trabaja con esta escala:
+Cardmarket, que es la referencia de precios en España, ordena el estado de mejor a peor.
+Estos son los niveles que usamos al valorar una colección:
 
 | Estado | Qué significa |
 |---|---|
 | **NM** (Near Mint) | Como recién abierta. Sin marcas visibles en los bordes ni en la superficie |
 | **EX** (Excellent) | Alguna marca mínima en los bordes, visible solo si se busca a contraluz |
 | **GD** (Good) | Desgaste evidente en bordes o esquinas, arañazos leves en la superficie |
-| **LP o peor** (Light Played en adelante) | Desgaste claro, esquinas romas, marcas, curvatura o rayaduras |
+| **LP** (Light Played) | Desgaste claro, esquinas romas, marcas, curvatura o rayaduras |
+| **PL** (Played) | Desgaste fuerte en toda la carta, visible a simple vista por las dos caras |
+| **PO** (Poor) | Carta dañada: dobleces, roturas, manchas o marcas de humedad |
 
 ![Esquina y borde de una carta en estado Near Mint, sin marcas](/blog/estado-de-la-carta-nm-ex-gd-lp/escala-nm.pendiente.svg)
 
@@ -56,38 +58,33 @@ una tienda americana es una GD aquí, no una LP.
 
 ## Cuánto descuenta cada estado
 
-Estos son los porcentajes que aplicamos sobre el precio de la carta en NM:
+Estos son los porcentajes que aplicamos sobre el precio de la carta en NM. Son los mismos
+para todas las cartas, sea cual sea su precio, su edición o su acabado:
 
-| Precio de la carta | EX | GD | LP o peor |
-|---|---|---|---|
-| Menos de 15 euros | 80 % | 70 % | 50 % |
-| De 15 a 25 euros | 85 % | 70 % | 50 % |
-| De 25 a 100 euros | 85 % | 75 % | 65 % |
-| Más de 100 euros | 90 % | 80 % | 70 % |
-| Alpha, Beta y Unlimited | 80 % | 60 % | 40 % |
-| Foils | 75 % | 50 % | 30 % |
+| Estado | Valor que conserva |
+|---|---|
+| NM | 100 % |
+| EX | 85 % |
+| GD | 70 % |
+| LP | 55 % |
+| PL | 40 % |
+| PO | 25 % |
 
-![Mapa de la tabla de descuentos: cuanto más oscura la celda, más valor pierde la carta, y la fila de los foils es la más oscura](/blog/estado-de-la-carta-nm-ex-gd-lp/descuento-por-estado.svg)
+![Mapa de la tabla de descuentos: cuanto más oscura la celda, más valor pierde la carta, desde el 15 % en EX hasta el 75 % en PO](/blog/estado-de-la-carta-nm-ex-gd-lp/descuento-por-estado.svg)
 
 El mapa enseña la otra cara de la tabla: lo que la carta pierde. Cuanto más oscura la
-celda, más se descuenta. La fila de los foils es la que más se oscurece.
+celda, más se descuenta.
 
-Debajo de la tabla hay tres reglas que merece la pena entender, porque explican bastante
-del mercado.
+El porcentaje ajusta el precio de mercado de la carta, no es lo que pagamos por ella:
+sobre ese valor ya ajustado se aplica después nuestra tarifa de compra. Las cartas de
+menos de 50 céntimos van aparte, porque se pagan por unidad y no por su precio.
 
-**Las cartas caras aguantan mejor el desgaste.** Un ejemplar de más de 100 euros en GD
-conserva el 80 % de su valor. Uno de menos de 15 euros en el mismo estado se queda en el
-70 %. El motivo es la demanda: quien busca una carta de 200 euros suele aceptar desgaste,
-porque la alternativa es no tenerla. Quien busca una de 3 euros espera que esté impecable,
-porque hay cientos disponibles.
+**En las cartas caras es donde más se nota.** El porcentaje es el mismo, pero el dinero no.
+Una carta de 5 euros que pasa de EX a PO pierde 3 euros de valor. Una de 500 pierde 300.
 
-**Los foils son mucho más frágiles.** Un foil en LP vale menos de un tercio de su precio
-en NM, frente al 50 o el 70 % de una carta normal. Los foils se curvan con la humedad y
-se rayan con solo mirarlos, así que un foil en mal estado es difícil de colocar.
-
-**Alpha, Beta y Unlimited van aparte.** Son de 1993 y su desgaste se penaliza más que en
-el resto, porque quien compra una carta de esa época la compra en buena medida como pieza
-de colección. Ahí el estado es casi todo.
+**Entre LP y PO hay mucha distancia.** Una carta en LP conserva más de la mitad de su valor
+y una en PO se queda en la cuarta parte. Un doblez o una mancha de humedad pesan mucho más
+que unas esquinas gastadas de jugar.
 
 ## Qué se mira exactamente
 
@@ -128,8 +125,8 @@ esta lista que se puede arreglar a tiempo.
 ## Si tu colección está en mal estado
 
 La respuesta corta es que sigue valiendo dinero. Con los porcentajes de arriba, una
-colección entera en GD conserva alrededor de tres cuartas partes de su valor, y la
-diferencia se concentra en las pocas cartas caras que tenga.
+colección entera en GD conserva alrededor del 70 % de su valor, y la diferencia se
+concentra en las pocas cartas caras que tenga.
 
 Lo que no compensa es intentar arreglarla. Limpiar una carta, aplanar una curvada bajo
 peso o recortar un borde estropea más de lo que mejora, y en el caso del recorte convierte
