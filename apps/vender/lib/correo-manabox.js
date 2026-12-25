@@ -4,11 +4,12 @@ const {
   aprovecharCaja, aprovecharCajaTexto,
   pedirDireccion, pedirDireccionTexto
 } = require('./correo-plantilla');
-const { NOTAS_INTERNAS, APROVECHAR_CAJA, MANABOX } = require('./textos-correo');
+const { NOTAS_INTERNAS, APROVECHAR_CAJA, MANABOX, LISTA_GRANDE } = require('./textos-correo');
 const { calcularPresupuesto } = require('./presupuesto');
 const { componerDesgloseCsv } = require('./desglose');
 const { copiarManaboxCsv } = require('./exportar-manabox');
-const { componerNotas, nombreDeFichero } = require('./notas');
+const { contarDistintas } = require('./manabox-csv');
+const { componerNotas, bloqueDireccion, nombreDeFichero } = require('./notas');
 const { rangoDeCartas } = require('./lead-confirmado');
 const { lineaCodigoPostal, lugarCodigoPostal } = require('./codigo-postal');
 
@@ -82,11 +83,19 @@ const notas = ({ lead, mazo, presupuesto, csv, manabox }) =>
     ]
   });
 
+const ficheroCliente = (lead) => `manabox-${nombreDeFichero(lead.nombre, 'cliente')}.csv`;
+
+const adjuntoCliente = (lead) => ({
+  filename: ficheroCliente(lead),
+  content: copiarManaboxCsv(lead.csv),
+  contentType: 'text/csv; charset=utf-8'
+});
+
 const componerCorreoMazo = ({ lead, mazo, cartas, entorno = process.env }) => {
   const presupuesto = calcularPresupuesto(cartas, entorno);
   const csv = `desglose-${nombreDeFichero(lead.nombre, 'presupuesto')}.csv`;
   // Con un enlace no hace falta: el mazo se vuelve a descargar desde las notas.
-  const manabox = lead.csv ? `manabox-${nombreDeFichero(lead.nombre, 'cliente')}.csv` : null;
+  const manabox = lead.csv ? ficheroCliente(lead) : null;
   const rangoCartas = rangoDeCartas(presupuesto.totalCartas);
   const partes = { lead, mazo, presupuesto, rangoCartas, limites: limitesPaquete(rangoCartas) };
   const notasInternas = notas({ ...partes, csv, manabox });
@@ -108,13 +117,34 @@ const componerCorreoMazo = ({ lead, mazo, cartas, entorno = process.env }) => {
         content: componerDesgloseCsv(cartas, entorno),
         contentType: 'text/csv; charset=utf-8'
       },
-      ...(manabox ? [{
-        filename: manabox,
-        content: copiarManaboxCsv(lead.csv),
-        contentType: 'text/csv; charset=utf-8'
-      }] : [])
+      ...(manabox ? [adjuntoCliente(lead)] : [])
     ]
   };
 };
 
-module.exports = { componerCorreoMazo };
+// Con todos los datos y el csv en los dos avisos: el proceso puede reiniciarse a media
+// valoracion y lo que haya llegado al buzon es lo unico que queda del lead.
+const componerAvisoListaGrande = ({ asunto, intro }) => ({ lead, cartas }) => {
+  const total = cartas.reduce((suma, { cantidad }) => suma + cantidad, 0);
+
+  return {
+    subject: asunto({ nombre: lead.nombre, donde: ` (${lugarCodigoPostal(lead.codigoPostal)})`, cartas: total }),
+    replyTo: lead.email,
+    text: [
+      intro,
+      '',
+      `${NOTAS_INTERNAS.nombre} ${lead.nombre}`,
+      `${NOTAS_INTERNAS.correo} ${lead.email}`,
+      `${NOTAS_INTERNAS.codigoPostal} ${lineaCodigoPostal(lead.codigoPostal)}`,
+      LISTA_GRANDE.tamano({ cartas: total, distintas: contarDistintas(cartas) }),
+      ...(lead.direccion ? bloqueDireccion(lead.direccion) : []),
+      `${NOTAS_INTERNAS.diceCliente} ${lead.mensaje || NOTAS_INTERNAS.sinMensaje}`
+    ].join('\n'),
+    attachments: [adjuntoCliente(lead)]
+  };
+};
+
+const componerListaGrandeRecibida = componerAvisoListaGrande(LISTA_GRANDE.recibida);
+const componerListaGrandeSinValorar = componerAvisoListaGrande(LISTA_GRANDE.sinValorar);
+
+module.exports = { componerCorreoMazo, componerListaGrandeRecibida, componerListaGrandeSinValorar };

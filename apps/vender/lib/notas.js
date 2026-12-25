@@ -51,4 +51,4 @@ const componerNotas = ({ nombre, lineas, direccion, mensaje, csv, manabox, asunt
   PASOS_REENVIO.fin
 ].join('\n');
 
-module.exports = { componerNotas, nombreDeFichero };
+module.exports = { componerNotas, bloqueDireccion, nombreDeFichero };

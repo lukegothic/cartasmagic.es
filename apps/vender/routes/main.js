@@ -1,8 +1,8 @@
 const { randomUUID } = require('node:crypto');
 const { validarLead, componerCorreo, validarLeadMazo } = require('../lib/lead');
-const { componerCorreoMazo } = require('../lib/correo-manabox');
+const { componerCorreoMazo, componerListaGrandeRecibida, componerListaGrandeSinValorar } = require('../lib/correo-manabox');
 const { descargarMazo } = require('../lib/manabox-fetch');
-const { leerCsvManabox } = require('../lib/manabox-csv');
+const { leerCsvManabox, esListaGrande } = require('../lib/manabox-csv');
 const { ponerPrecios } = require('../lib/scryfall-precios');
 const { crearLimitador } = require('../lib/limite');
 const { enviarAviso } = require('../lib/mailer');
@@ -153,13 +153,35 @@ module.exports = (app) => {
   const permitirPresupuesto = crearLimitador();
 
   // El csv llega sin precios: se le ponen los del dia antes de valorar, y queda con la misma
-  // forma que un mazo descargado, asi que el resto del camino no distingue el origen.
-  const leerColeccionCsv = async (csv) => ({
-    nombre: textos.MANABOX.csv.nombreLista,
-    formato: '',
-    esCsv: true,
-    cartas: await ponerPrecios(leerCsvManabox(csv))
-  });
+  // forma que un mazo descargado, asi que el resto del camino no distingue el origen. Una
+  // lista grande sale de aqui todavia sin ellos.
+  const leerColeccionCsv = async (csv) => {
+    const cartas = leerCsvManabox(csv);
+    const estaPendiente = esListaGrande(cartas);
+    return {
+      nombre: textos.MANABOX.csv.nombreLista,
+      formato: '',
+      esCsv: true,
+      estaPendiente,
+      cartas: estaPendiente ? cartas : await ponerPrecios(cartas)
+    };
+  };
+
+  // Corre con el visitante ya confirmado, sin nadie que la espere. No puede rechazar: un
+  // rechazo sin atender cierra el proceso (ver server.js).
+  const valorarListaGrande = async ({ lead, mazo }) => {
+    try {
+      const cartas = await ponerPrecios(mazo.cartas);
+      await enviarAviso(componerCorreoMazo({ lead, mazo, cartas }));
+    } catch (err) {
+      console.error('Fallo al valorar una lista grande:', err);
+      try {
+        await enviarAviso(componerListaGrandeSinValorar({ lead, cartas: mazo.cartas }));
+      } catch (errAviso) {
+        console.error('Fallo al avisar de una lista grande sin valorar:', errAviso);
+      }
+    }
+  };
 
   app.get('/presupuesto-manabox', (req, res) => vistaManabox(res));
 
@@ -187,7 +209,9 @@ module.exports = (app) => {
     }
 
     try {
-      await enviarAviso(componerCorreoMazo({ lead, mazo, cartas: mazo.cartas }));
+      await enviarAviso(mazo.estaPendiente
+        ? componerListaGrandeRecibida({ lead, cartas: mazo.cartas })
+        : componerCorreoMazo({ lead, mazo, cartas: mazo.cartas }));
     } catch (err) {
       console.error('Fallo al enviar el presupuesto de ManaBox:', err);
       return vistaManabox(res.status(500), { errorCode: 'ENVIO_FALLIDO', valores });
@@ -198,6 +222,7 @@ module.exports = (app) => {
       rangoCartas: rangoDeCartas(mazo.cartas.reduce((total, { cantidad }) => total + cantidad, 0)),
       codigoPostal: lead.codigoPostal
     });
+    if (mazo.estaPendiente) valorarListaGrande({ lead, mazo });
     redirectToConfirmation(req, res);
   });
 

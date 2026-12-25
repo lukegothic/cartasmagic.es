@@ -57,19 +57,24 @@ const crearPreciosScryfall = ({ fetch = globalThis.fetch, esperar = dormir, relo
     return guardado && reloj() - guardado.desde < VIGENCIA_MS;
   };
 
-  // El trozo que falla corta el resto: tras un 429 seguir pidiendo es justo lo que Scryfall
-  // castiga con el bloqueo.
+  const enCola = (tarea) => {
+    const turno = cola.then(tarea);
+    // La cola sigue aunque este turno falle, o un fallo dejaria muertas todas las siguientes.
+    cola = turno.catch(() => {});
+    return turno;
+  };
+
+  // Cada trozo pide su turno en vez de la lista entera: una de 10.000 cartas tarda minutos, y
+  // asi las cortas se cuelan entre medias. El trozo que falla corta el resto de su lista: tras
+  // un 429 seguir pidiendo es justo lo que Scryfall castiga con el bloqueo.
   const pedirPendientes = async (ids) => {
-    for (const trozo of trozos(ids, POR_PETICION)) await pedirTrozo(trozo);
+    for (const trozo of trozos(ids, POR_PETICION)) await enCola(() => pedirTrozo(trozo));
   };
 
   const ponerPrecios = async (cartas) => {
     const pendientes = [...new Set(cartas.map(({ scryfallId }) => scryfallId))].filter((id) => id && !vigente(id));
 
-    const turno = cola.then(() => pedirPendientes(pendientes));
-    // La cola sigue aunque este turno falle, o un fallo dejaria muertas todas las siguientes.
-    cola = turno.catch(() => {});
-    await turno;
+    await pedirPendientes(pendientes);
 
     return cartas.map((carta) => ({ ...carta, precio: precioDe(cache.get(carta.scryfallId)?.precios, carta.acabado) }));
   };

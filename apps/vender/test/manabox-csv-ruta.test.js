@@ -10,9 +10,11 @@ const sustituir = (modulo, exports) => {
   require.cache[ruta] = { id: ruta, filename: ruta, loaded: true, exports };
 };
 
-const arrancar = async ({ ponerPrecios }) => {
+const arrancar = async ({ ponerPrecios, enviarAviso = async () => {} }) => {
   const correos = [];
-  sustituir('../lib/mailer', { enviarAviso: async (correo) => { correos.push(correo); } });
+  const leads = [];
+  sustituir('../lib/mailer', { enviarAviso: async (correo) => { await enviarAviso(correo); correos.push(correo); } });
+  sustituir('../lib/ga4-servidor', { enviarEventoGa4: (evento) => { leads.push(evento); } });
   sustituir('../lib/scryfall-precios', { ponerPrecios });
 
   delete require.cache[require.resolve('../routes/main')];
@@ -33,6 +35,7 @@ const arrancar = async ({ ponerPrecios }) => {
 
   return {
     correos,
+    leads,
     puerto: servidor.address().port,
     cerrar: () => new Promise((listo) => servidor.close(listo))
   };
@@ -144,4 +147,127 @@ test('las notas avisan de quitar el csv del cliente antes de reenviar', async (t
 
   const notas = correos[0].text.slice(0, correos[0].text.indexOf('FIN DE LAS NOTAS'));
   assert.match(notas, /Quita .*manabox-Ivan-Perez\.csv/);
+});
+
+// --- Listas grandes: se confirman antes de tener los precios ---
+
+const lista = (total) => [CABECERA, ...Array.from({ length: total }, (_, i) => fila(i))].join('\r\n');
+
+const esperarA = async (condicion) => {
+  for (let i = 0; i < 200 && !condicion(); i += 1) await new Promise((listo) => setTimeout(listo, 10));
+  assert.ok(condicion(), 'no llego a pasar a tiempo');
+};
+
+// Los precios no llegan hasta que el test los suelta, como un Scryfall que tarda minutos.
+const preciosRetenidos = () => {
+  let soltar;
+  const espera = new Promise((listo) => { soltar = listo; });
+  return { soltar: () => soltar(), ponerPrecios: async (cartas) => { await espera; return veinteEuros(cartas); } };
+};
+
+test('2.000 cartas distintas se valoran al momento, en un solo correo', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: veinteEuros });
+  t.after(cerrar);
+
+  const respuesta = await enviar(puerto, lista(2000));
+
+  assert.equal(respuesta.status, 303);
+  assert.equal(correos.length, 1);
+  assert.match(correos[0].subject, /Presupuesto para/);
+});
+
+test('2.001 cartas distintas se confirman sin esperar a los precios', async (t) => {
+  const { soltar, ponerPrecios } = preciosRetenidos();
+  const { puerto, correos, leads, cerrar } = await arrancar({ ponerPrecios });
+  t.after(cerrar);
+
+  const respuesta = await enviar(puerto, lista(2001), { mensaje: 'Son de mi hermano' });
+
+  assert.equal(respuesta.status, 303);
+  assert.equal(correos.length, 1);
+  const [aviso] = correos;
+  assert.match(aviso.subject, /Lista grande de Iván Pérez/);
+  assert.equal(aviso.replyTo, 'ivan@correo.com');
+  assert.match(aviso.text, /ivan@correo\.com/);
+  assert.match(aviso.text, /28001/);
+  assert.match(aviso.text, /Son de mi hermano/);
+  assert.match(aviso.text, /2001 cartas/);
+  assert.equal(manaboxDe(aviso).content.split('\r\n').length, 2002);
+
+  soltar();
+  await esperarA(() => correos.length === 2);
+  assert.match(correos[1].subject, /Presupuesto para Iván Pérez/);
+  assert.equal(leads.length, 1);
+});
+
+test('10.000 cartas distintas con todas las columnas caben en el formulario', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: veinteEuros });
+  t.after(cerrar);
+
+  const cabecera = `${CABECERA},Misprint,Altered,Signed,Condition,Language,Proxy,Purchase price currency,Added`;
+  const filas = Array.from({ length: 10000 }, (_, i) => `${fila(i)},false,false,false,near_mint,es,false,EUR,2025-02-11T05:37:55.398Z`);
+  const respuesta = await enviar(puerto, [cabecera, ...filas].join('\r\n'));
+
+  assert.equal(respuesta.status, 303);
+  await esperarA(() => correos.length === 2);
+});
+
+test('por encima de 10.000 cartas distintas el formulario pide escribir', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: veinteEuros });
+  t.after(cerrar);
+
+  const respuesta = await enviar(puerto, lista(10001));
+
+  assert.equal(respuesta.status, 400);
+  assert.match(await respuesta.text(), /demasiadas cartas distintas/);
+  assert.equal(correos.length, 0);
+});
+
+test('si el aviso de una lista grande no sale, el visitante lo sabe y no se valora nada', async (t) => {
+  let valoraciones = 0;
+  const { puerto, leads, cerrar } = await arrancar({
+    ponerPrecios: async (cartas) => { valoraciones += 1; return cartas; },
+    enviarAviso: async () => { throw new Error('SMTP caido'); }
+  });
+  t.after(cerrar);
+
+  const respuesta = await enviar(puerto, lista(2001));
+
+  assert.equal(respuesta.status, 500);
+  assert.equal(valoraciones, 0);
+  assert.equal(leads.length, 0);
+});
+
+test('si los precios fallan despues de confirmar, llega un aviso y el servidor sigue en pie', async (t) => {
+  const caido = async () => { throw Object.assign(new Error('PRECIOS_NO_DISPONIBLES'), { code: 'PRECIOS_NO_DISPONIBLES' }); };
+  const { puerto, correos, cerrar } = await arrancar({ ponerPrecios: caido });
+  t.after(cerrar);
+
+  const respuesta = await enviar(puerto, lista(2001));
+
+  assert.equal(respuesta.status, 303);
+  await esperarA(() => correos.length === 2);
+  assert.match(correos[1].subject, /Sin valorar.*Iván Pérez/);
+  assert.equal(correos[1].replyTo, 'ivan@correo.com');
+  assert.equal((await fetch(`http://127.0.0.1:${puerto}/presupuesto-manabox`)).status, 200);
+});
+
+// server.js cierra el proceso ante un rechazo sin atender: ni con el correo caido puede escaparse uno.
+test('si tampoco sale el aviso del fallo, no queda ningun rechazo sin atender', async (t) => {
+  const rechazos = [];
+  const apuntar = (motivo) => rechazos.push(motivo);
+  process.on('unhandledRejection', apuntar);
+  t.after(() => process.off('unhandledRejection', apuntar));
+
+  let envios = 0;
+  const { puerto, cerrar } = await arrancar({
+    ponerPrecios: veinteEuros,
+    enviarAviso: async () => { envios += 1; if (envios > 1) throw new Error('SMTP caido'); }
+  });
+  t.after(cerrar);
+
+  await enviar(puerto, lista(2001));
+  await esperarA(() => envios === 3);
+  await new Promise((listo) => setTimeout(listo, 20));
+  assert.deepEqual(rechazos, []);
 });

@@ -3,8 +3,11 @@ const { fallo } = require('./manabox');
 // Cada carta distinta es un identificador en la consulta de precios a Scryfall, que admite
 // 75 por peticion y dos peticiones por segundo. Una coleccion de 1.260 cartas distintas
 // tardo 16 segundos en probarse, asi que 2.000 rondan los 25, que es lo mas que se puede
-// tener al visitante mirando el boton.
-const MAXIMO_CARTAS_DISTINTAS = 2000;
+// tener al visitante mirando el boton. Por encima se confirma antes y se valora despues.
+const MAXIMO_AL_MOMENTO = 2000;
+
+// Unos dos minutos de consultas y cerca del tope de 3 MB del formulario (ver server.js).
+const MAXIMO_CARTAS_DISTINTAS = 10000;
 
 const COLUMNAS_OBLIGATORIAS = ['Scryfall ID', 'Quantity'];
 
@@ -64,6 +67,10 @@ const aCarta = (celda) => {
   };
 };
 
+const contarDistintas = (cartas) => new Set(cartas.map(({ scryfallId }) => scryfallId)).size;
+
+const esListaGrande = (cartas) => contarDistintas(cartas) > MAXIMO_AL_MOMENTO;
+
 const leerCsvManabox = (texto) => {
   const [cabecera, ...filas] = lineas(texto);
   if (!cabecera) throw fallo('CSV_NO_VALIDO');
@@ -77,9 +84,9 @@ const leerCsvManabox = (texto) => {
     .filter(({ cantidad }) => cantidad > 0);
 
   if (!cartas.length) throw fallo('CSV_VACIO');
-  if (new Set(cartas.map(({ scryfallId }) => scryfallId)).size > MAXIMO_CARTAS_DISTINTAS) throw fallo('CSV_DEMASIADO_GRANDE');
+  if (contarDistintas(cartas) > MAXIMO_CARTAS_DISTINTAS) throw fallo('CSV_DEMASIADO_GRANDE');
 
   return cartas;
 };
 
-module.exports = { leerCsvManabox, lineas, partirFila, MAXIMO_CARTAS_DISTINTAS };
+module.exports = { leerCsvManabox, esListaGrande, contarDistintas, lineas, partirFila, MAXIMO_AL_MOMENTO, MAXIMO_CARTAS_DISTINTAS };

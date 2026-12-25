@@ -178,4 +178,18 @@ const MANABOX = {
   }
 };
 
-module.exports = { FIRMA, PASOS_REENVIO, NOTAS_INTERNAS, LIMITES_PAQUETE, PLAZO_ETIQUETA, APROVECHAR_CAJA, ETIQUETA, PEDIR_DIRECCION, POSTAL, MANABOX };
+// Avisos internos de una lista demasiado larga para valorarla con el visitante esperando.
+// Ninguno de los dos se reenvia: el que va al cliente es el presupuesto de siempre.
+const LISTA_GRANDE = {
+  recibida: {
+    asunto: ({ nombre, donde, cartas }) => `Lista grande de ${nombre}${donde}: ${cartas} cartas, valorando`,
+    intro: 'Los precios se están consultando. El presupuesto llega en otro correo en unos minutos. Si no llega, la lista va adjunta para valorarla a mano.'
+  },
+  sinValorar: {
+    asunto: ({ nombre, donde, cartas }) => `Sin valorar: lista grande de ${nombre}${donde}, ${cartas} cartas`,
+    intro: 'La valoración automática ha fallado y no va a llegar ningún presupuesto. La lista va adjunta para valorarla a mano. El cliente ya tiene la confirmación y espera respuesta.'
+  },
+  tamano: ({ cartas, distintas }) => `Tamaño: ${cartas} cartas, ${distintas} distintas`
+};
+
+module.exports = { FIRMA, PASOS_REENVIO, NOTAS_INTERNAS, LIMITES_PAQUETE, PLAZO_ETIQUETA, APROVECHAR_CAJA, ETIQUETA, PEDIR_DIRECCION, POSTAL, MANABOX, LISTA_GRANDE };

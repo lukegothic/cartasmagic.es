@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { leerCsvManabox, MAXIMO_CARTAS_DISTINTAS } = require('../lib/manabox-csv');
+const { leerCsvManabox, esListaGrande, MAXIMO_AL_MOMENTO, MAXIMO_CARTAS_DISTINTAS } = require('../lib/manabox-csv');
 
 const CABECERA = 'Name,Set code,Set name,Collector number,Foil,Rarity,Quantity,ManaBox ID,Scryfall ID,Purchase price,Misprint,Altered,Signed,Condition,Language,Proxy,Purchase price currency,Added';
 
@@ -82,10 +82,20 @@ test('leerCsvManabox rechaza un fichero sin cartas', () => {
   assert.throws(() => leerCsvManabox(CABECERA), { code: 'CSV_VACIO' });
 });
 
-test('leerCsvManabox frena una coleccion con demasiadas cartas distintas para valorarla al momento', () => {
-  const id = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
-  const filas = Array.from({ length: MAXIMO_CARTAS_DISTINTAS + 1 }, (_, i) => fila({ id: id(i) }));
-  assert.throws(() => leerCsvManabox(csv(...filas)), { code: 'CSV_DEMASIADO_GRANDE' });
+const distintas = (total) =>
+  Array.from({ length: total }, (_, i) => fila({ id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}` }));
+
+test('leerCsvManabox admite 10.000 cartas distintas y frena a partir de ahi', () => {
+  assert.equal(MAXIMO_CARTAS_DISTINTAS, 10000);
+  assert.equal(leerCsvManabox(csv(...distintas(MAXIMO_CARTAS_DISTINTAS))).length, MAXIMO_CARTAS_DISTINTAS);
+  assert.throws(() => leerCsvManabox(csv(...distintas(MAXIMO_CARTAS_DISTINTAS + 1))), { code: 'CSV_DEMASIADO_GRANDE' });
+});
+
+test('esListaGrande separa lo que se valora al momento por cartas distintas, no por filas', () => {
+  assert.equal(MAXIMO_AL_MOMENTO, 2000);
+  assert.equal(esListaGrande(leerCsvManabox(csv(...distintas(MAXIMO_AL_MOMENTO)))), false);
+  assert.equal(esListaGrande(leerCsvManabox(csv(...distintas(MAXIMO_AL_MOMENTO + 1)))), true);
+  assert.equal(esListaGrande(leerCsvManabox(csv(...Array.from({ length: MAXIMO_AL_MOMENTO + 1 }, () => fila())))), false);
 });
 
 test('leerCsvManabox cuenta como una la misma carta repetida en varias filas', () => {

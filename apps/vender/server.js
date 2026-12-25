@@ -23,9 +23,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// El csv de ManaBox viaja en el formulario y una coleccion de 2.000 cartas ya pasa de los
-// 100 kb por defecto. Se amplia solo en esa ruta. Va antes que el general porque el primero
-// que lee el cuerpo es el que manda.
+// El csv de ManaBox viaja en el formulario y por defecto solo caben 100 kb: una coleccion de
+// 10.000 cartas pasa de 2 MB ya codificada. Se amplia solo en esa ruta. Va antes que el
+// general porque el primero que lee el cuerpo es el que manda.
 app.use('/presupuesto-manabox', express.urlencoded({ extended: false, limit: '3mb' }));
 app.use(express.urlencoded({ extended: false }));
 

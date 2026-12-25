@@ -132,3 +132,27 @@ test('dos valoraciones a la vez no se saltan la espera entre peticiones', async 
   await Promise.all([ponerPrecios([carta(1)]), ponerPrecios([carta(2)])]);
   assert.deepEqual(orden, ['fetch', 'espera', 'fetch']);
 });
+
+// Una lista de 10.000 cartas tarda minutos: quien valora un mazo no puede esperar a que acabe.
+test('una lista corta se cuela entre los trozos de una larga', async () => {
+  const { fetch, peticiones } = scryfallFalso({});
+  const { ponerPrecios } = crearPreciosScryfall({ fetch, esperar: sinEspera });
+
+  const larga = ponerPrecios(Array.from({ length: 750 }, (_, i) => carta(i)));
+  await ponerPrecios([carta(9999)]);
+  const antesDeLaCorta = peticiones.findIndex(({ ids }) => ids.includes(id(9999)));
+  await larga;
+
+  assert.ok(antesDeLaCorta <= 2, `la corta salio en la peticion ${antesDeLaCorta + 1}`);
+  assert.equal(peticiones.length, 11);
+});
+
+test('el fallo de una lista no corta las que esperan detras', async () => {
+  let llamadas = 0;
+  const fetch = async () => { llamadas += 1; return llamadas === 1 ? respuesta({}, 500) : respuesta({ data: [{ id: id(2), prices: { eur: '3.00' } }] }); };
+  const { ponerPrecios } = crearPreciosScryfall({ fetch, esperar: sinEspera });
+
+  const [primera, segunda] = await Promise.allSettled([ponerPrecios([carta(1)]), ponerPrecios([carta(2)])]);
+  assert.equal(primera.status, 'rejected');
+  assert.equal(segunda.value[0].precio, 3);
+});
