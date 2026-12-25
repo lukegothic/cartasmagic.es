@@ -9,7 +9,7 @@ const { componerCorreoPostal } = require('../lib/correo-postal');
 const mazo = {
   lead: { nombre: 'Pepe', email: 'pepe@correo.com', codigoPostal: { codigo: '46110', localidad: 'Godella' }, url: 'https://manabox.app/decks/AZ7', idMazo: 'AZ7', mensaje: '' },
   mazo: { nombre: 'Venta', formato: 'Commander' },
-  cartas: [{ nombre: 'Sol Ring', cantidad: 1, esFoil: false, set: 'C21', rareza: 'Uncommon', precio: 1.5 }]
+  cartas: [{ nombre: 'Sol Ring', cantidad: 1, esFoil: false, set: 'C21', rareza: 'Uncommon', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 1.5 }]
 };
 
 const postal = { nombre: 'Ana', email: 'ana@correo.com', codigoPostal: { codigo: '46110', localidad: 'Godella' }, mensaje: '', volumen: { corto: '1 caja', largo: 'una caja' } };

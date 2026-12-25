@@ -20,15 +20,15 @@ const bloqueDireccion = (direccion) => [
 
 // El orden es el del reenvio: lo que se puede olvidar del todo va antes que lo que se ve al
 // escribir. Solo se listan los pasos que aplican, para que ninguno se lea en balde.
-const bloquePasos = ({ csv, manabox, direccion, asuntoCliente }) => [
+const bloquePasos = ({ manabox, direccion, asuntoCliente }) => [
   PASOS_REENVIO.inicio,
   '',
   PASOS_REENVIO.titulo,
   ...[
     ...PASOS_REENVIO.pasos,
+    ...(manabox ? [PASOS_REENVIO.ponerOferta] : []),
     PASOS_REENVIO.borrarNotas,
     ...(manabox ? [PASOS_REENVIO.quitarManabox(manabox)] : []),
-    ...(csv ? [PASOS_REENVIO.quitarCsv(csv)] : []),
     ...(direccion ? [PASOS_REENVIO.adjuntarEtiqueta] : [])
   ].map((paso, i) => `  ${i + 1}. ${paso}`),
   '',
@@ -39,8 +39,8 @@ const bloquePasos = ({ csv, manabox, direccion, asuntoCliente }) => [
   ''
 ];
 
-const componerNotas = ({ nombre, lineas, direccion, mensaje, csv, manabox, asuntoCliente }) => [
-  ...bloquePasos({ csv, manabox, direccion, asuntoCliente }),
+const componerNotas = ({ nombre, lineas, direccion, mensaje, manabox, asuntoCliente }) => [
+  ...bloquePasos({ manabox, direccion, asuntoCliente }),
   NOTAS_INTERNAS.titulo,
   '',
   `${NOTAS_INTERNAS.nombre} ${nombre}`,
@@ -51,4 +51,4 @@ const componerNotas = ({ nombre, lineas, direccion, mensaje, csv, manabox, asunt
   PASOS_REENVIO.fin
 ].join('\n');
 
-module.exports = { componerNotas, bloqueDireccion, nombreDeFichero };
+module.exports = { componerNotas, nombreDeFichero };

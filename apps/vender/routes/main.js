@@ -1,9 +1,8 @@
 const { randomUUID } = require('node:crypto');
 const { validarLead, componerCorreo, validarLeadMazo } = require('../lib/lead');
-const { componerCorreoMazo, componerListaGrandeRecibida, componerListaGrandeSinValorar } = require('../lib/correo-manabox');
+const { componerCorreoMazo } = require('../lib/correo-manabox');
 const { descargarMazo } = require('../lib/manabox-fetch');
-const { leerCsvManabox, esListaGrande } = require('../lib/manabox-csv');
-const { ponerPrecios } = require('../lib/scryfall-precios');
+const { leerCsvManabox } = require('../lib/manabox-csv');
 const { crearLimitador } = require('../lib/limite');
 const { enviarAviso } = require('../lib/mailer');
 const { mensajeDeError } = require('../lib/mensajes-error');
@@ -152,36 +151,11 @@ module.exports = (app) => {
 
   const permitirPresupuesto = crearLimitador();
 
-  // El csv llega sin precios: se le ponen los del dia antes de valorar, y queda con la misma
-  // forma que un mazo descargado, asi que el resto del camino no distingue el origen. Una
-  // lista grande sale de aqui todavia sin ellos.
-  const leerColeccionCsv = async (csv) => {
-    const cartas = leerCsvManabox(csv);
-    const estaPendiente = esListaGrande(cartas);
-    return {
-      nombre: textos.MANABOX.csv.nombreLista,
-      formato: '',
-      esCsv: true,
-      estaPendiente,
-      cartas: estaPendiente ? cartas : await ponerPrecios(cartas)
-    };
-  };
-
-  // Corre con el visitante ya confirmado, sin nadie que la espere. No puede rechazar: un
-  // rechazo sin atender cierra el proceso (ver server.js).
-  const valorarListaGrande = async ({ lead, mazo }) => {
-    try {
-      const cartas = await ponerPrecios(mazo.cartas);
-      await enviarAviso(componerCorreoMazo({ lead, mazo, cartas }));
-    } catch (err) {
-      console.error('Fallo al valorar una lista grande:', err);
-      try {
-        await enviarAviso(componerListaGrandeSinValorar({ lead, cartas: mazo.cartas }));
-      } catch (errAviso) {
-        console.error('Fallo al avisar de una lista grande sin valorar:', errAviso);
-      }
-    }
-  };
+  const leerColeccionCsv = (csv) => ({
+    nombre: textos.MANABOX.csv.nombreLista,
+    formato: '',
+    cartas: leerCsvManabox(csv)
+  });
 
   app.get('/presupuesto-manabox', (req, res) => vistaManabox(res));
 
@@ -199,21 +173,17 @@ module.exports = (app) => {
 
     let mazo;
     try {
-      mazo = lead.csv ? await leerColeccionCsv(lead.csv) : await descargarMazo(lead.idMazo);
+      mazo = lead.csv ? leerColeccionCsv(lead.csv) : await descargarMazo(lead.idMazo);
     } catch (err) {
       // Un fallo aquí es casi siempre un mazo privado o borrado, o un fichero que no es de
-      // ManaBox, así que es un 400. Si lo que falla es Scryfall, el visitante no ha hecho
-      // nada mal y puede volver a probar: 503.
-      const status = err.code === 'PRECIOS_NO_DISPONIBLES' ? 503 : 400;
-      return vistaManabox(res.status(status), { errorCode: err.code ?? 'MAZO_NO_ACCESIBLE', valores });
+      // ManaBox, así que es un 400.
+      return vistaManabox(res.status(400), { errorCode: err.code ?? 'MAZO_NO_ACCESIBLE', valores });
     }
 
     try {
-      await enviarAviso(mazo.estaPendiente
-        ? componerListaGrandeRecibida({ lead, cartas: mazo.cartas })
-        : componerCorreoMazo({ lead, mazo, cartas: mazo.cartas }));
+      await enviarAviso(componerCorreoMazo({ lead, mazo, cartas: mazo.cartas }));
     } catch (err) {
-      console.error('Fallo al enviar el presupuesto de ManaBox:', err);
+      console.error('Fallo al enviar la lista de ManaBox:', err);
       return vistaManabox(res.status(500), { errorCode: 'ENVIO_FALLIDO', valores });
     }
 
@@ -222,7 +192,6 @@ module.exports = (app) => {
       rangoCartas: rangoDeCartas(mazo.cartas.reduce((total, { cantidad }) => total + cantidad, 0)),
       codigoPostal: lead.codigoPostal
     });
-    if (mazo.estaPendiente) valorarListaGrande({ lead, mazo });
     redirectToConfirmation(req, res);
   });
 

@@ -212,7 +212,7 @@ const VALORACION = {
   boton: 'Enviar y recibir la etiqueta',
   notaEnvio: 'Sin compromiso: recibir la etiqueta no te obliga a vender',
   // Lo pinta el partial de feedback cuando el envio sale bien.
-  textoRecibido: 'Te escribimos a tu correo con la etiqueta de envío y la dirección. Si no lo ves en unas horas, mira la carpeta de spam.',
+  textoRecibido: 'Hemos recibido tu solicitud. En breve te escribimos a tu correo para contarte los siguientes pasos. Si no lo ves, mira la carpeta de spam.',
   despues: {
     titulo: 'Qué pasa después de darle a enviar',
     pasos: [
@@ -242,13 +242,13 @@ const VALORACION = {
 };
 
 const MANABOX = {
-  h1: 'Presupuesto al momento con tu lista de ManaBox',
-  intro: 'Si tienes la colección en ManaBox, pega el enlace del mazo y te mandamos un presupuesto por correo en unos minutos. Sin fotos, sin contar cartas y sin esperar a que llegue el paquete.',
-  // Las mismas reglas que presupuesto.js y que mtginvestor, donde se confirma la cifra.
+  h1: 'Presupuesto con tu lista de ManaBox',
+  intro: 'Si tienes la colección en ManaBox, pega el enlace del mazo: revisamos la lista y te mandamos un presupuesto por correo en breve. Sin fotos, sin contar cartas y sin esperar a que llegue el paquete.',
+  // Las mismas reglas que mtginvestor, donde se valora la lista.
   notaPrecio: 'El presupuesto tiene en cuenta el idioma y el estado que marca cada carta en ManaBox. Las que están en Near Mint cuentan como EX, porque ManaBox lo marca a todo lo que escanea, y las que no indican idioma cuentan como inglesas. La cifra se confirma al recibir las cartas.',
   boton: 'Pedir presupuesto',
   notaEnvio: 'Sin compromiso: pedir el presupuesto no te obliga a vender',
-  textoRecibido: 'Ya tenemos tu lista. Te llegará el presupuesto al correo en unos minutos. Si no lo ves, mira la carpeta de spam.',
+  textoRecibido: 'Hemos recibido tu colección. La estamos revisando y en breve te mandamos un presupuesto por correo. Si no lo ves, mira la carpeta de spam.',
   sinManabox: {
     antes: '¿No usas ManaBox?',
     enlace: 'Mándanos la colección sin tener que listar nada'
@@ -258,7 +258,7 @@ const MANABOX = {
     pasos: [
       'Abre el mazo o la colección que quieras vender en la app de ManaBox',
       'Dale a compartir y copia el enlace que empieza por manabox.app/decks/',
-      'Pégalo aquí arriba con tu correo y recibes el presupuesto en unos minutos'
+      'Pégalo aquí arriba con tu correo y en breve recibes el presupuesto'
     ],
     nota: 'El enlace tiene que ser público. Si está en privado no podemos leer la lista.'
   },
@@ -278,7 +278,7 @@ const MANABOX = {
 // coleccion en ManaBox y puede tener el presupuesto sin enviar nada.
 const ATAJO_MANABOX = {
   titulo: '¿Tienes la colección en ManaBox?',
-  nota: 'Pega el enlace de tu lista y recibes el presupuesto por correo en unos minutos, antes de enviar nada',
+  nota: 'Pega el enlace de tu lista y te mandamos un presupuesto por correo en breve, antes de enviar nada',
   boton: 'Usar mi lista'
 };
 
@@ -505,8 +505,6 @@ const ERRORES = {
   MAZO_VACIO: 'Ese mazo no tiene cartas',
   CSV_NO_VALIDO: 'El fichero no es un CSV de ManaBox. Tiene que llevar las columnas Scryfall ID y Quantity',
   CSV_VACIO: 'El fichero no tiene cartas',
-  CSV_DEMASIADO_GRANDE: 'La colección tiene demasiadas cartas distintas para valorarla al momento. Escribe a contacto@cartasmagic.es y la valoramos a mano',
-  PRECIOS_NO_DISPONIBLES: 'No se han podido consultar los precios ahora mismo. Prueba otra vez en unos minutos',
   DEMASIADOS_INTENTOS: 'Se han recibido varios envíos seguidos. Conviene esperar un rato antes de volver a probar',
   ENVIO_FALLIDO: 'No se ha podido enviar. Prueba otra vez o escribe a contacto@cartasmagic.es'
 };

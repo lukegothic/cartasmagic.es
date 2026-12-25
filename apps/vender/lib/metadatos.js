@@ -126,11 +126,11 @@ const valoracionLdJson = () =>
 
 const MANABOX = {
   title: 'Presupuesto con tu lista de ManaBox | VenderCartasMagic.es',
-  description: 'Pega el enlace de tu mazo de ManaBox y recibe un presupuesto por correo en unos minutos. Sin fotos ni listados a mano.',
+  description: 'Pega el enlace de tu mazo de ManaBox y recibe un presupuesto por correo. Sin fotos ni listados a mano.',
   keywords: 'vender coleccion manabox, presupuesto cartas magic manabox, vender mazo magic online',
   canonical: `${DOMINIO}/presupuesto-manabox`,
   og_title: 'Presupuesto con tu lista de ManaBox',
-  og_description: 'Pega el enlace de tu mazo de ManaBox y recibe un presupuesto por correo en unos minutos.',
+  og_description: 'Pega el enlace de tu mazo de ManaBox y recibe un presupuesto por correo, antes de enviar nada.',
   og_url: `${DOMINIO}/presupuesto-manabox`
 };
 

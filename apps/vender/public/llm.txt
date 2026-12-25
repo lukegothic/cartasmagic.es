@@ -87,8 +87,8 @@ el lote entero en una sola operación.
 
 Quien tiene la colección en la app ManaBox puede saltarse el primer paso: pega el
 enlace público de su mazo o colección (empieza por manabox.app/decks/) en
-https://vendercartasmagic.es/presupuesto-manabox y recibe un presupuesto por correo en
-unos minutos, sin fotos, sin contar cartas y antes de enviar nada. Pedirlo no obliga a
+https://vendercartasmagic.es/presupuesto-manabox y recibe en breve un presupuesto
+por correo, sin fotos, sin contar cartas y antes de enviar nada. Pedirlo no obliga a
 vender. Si el enlace es privado no se puede leer la lista. El presupuesto tiene en
 cuenta el idioma y el estado que marca cada carta en ManaBox: las que están en Near
 Mint cuentan como EX, porque ManaBox lo marca por defecto al escanear, y las que no

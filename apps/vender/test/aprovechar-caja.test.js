@@ -18,7 +18,7 @@ const postal = (extra = {}) => componerCorreo({
 const manabox = (extra = {}) => componerCorreoMazo({
   lead: { nombre: 'Ana', email: 'ana@correo.com', codigoPostal: { codigo: '46110', localidad: 'Godella' }, url: 'https://manabox.app/decks/A', idMazo: 'A', mensaje: '', ...extra },
   mazo: { nombre: 'M', formato: 'Commander' },
-  cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }]
+  cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 100 }]
 });
 
 // Las notas internas van encima y mencionan pesos y cartas: aqui solo cuenta lo que lee el cliente.

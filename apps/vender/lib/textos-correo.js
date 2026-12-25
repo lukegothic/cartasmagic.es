@@ -17,6 +17,9 @@ const FIRMA = {
   url: (campana) => enlaceCorreo('https://vendercartasmagic.es', campana)
 };
 
+// La cifra la pone una persona despues de valorar la lista en mtginvestor.
+const HUECO_OFERTA = '[OFERTA]';
+
 // Las notas van arriba del todo en el cuerpo, para leer lo que dice el cliente sin abrir
 // nada. Se borran a mano al reenviar, asi que el bloque abre y cierra con una linea que no
 // se puede confundir con el correo del cliente.
@@ -31,8 +34,8 @@ const PASOS_REENVIO = {
     'Copia el asunto de aquí abajo: el de este correo es para tu bandeja, no para el cliente',
     'Pon la dirección del cliente en Para, la tienes más abajo'
   ],
-  borrarNotas: 'Borra este bloque entero, desde la primera línea hasta la que lo cierra: lleva lo que pagas',
-  quitarCsv: (fichero) => `Decide si el desglose (${fichero}) va al cliente`,
+  borrarNotas: 'Borra este bloque entero, desde la primera línea hasta la que lo cierra: son datos internos',
+  ponerOferta: `Valora la lista en mtginvestor y escribe la oferta donde pone ${HUECO_OFERTA}`,
   quitarManabox: (fichero) => `Quita la lista original (${fichero}) de los adjuntos: es para cargarla en mtginvestor`,
   adjuntarEtiqueta: 'Adjunta la etiqueta de Correos, que este cliente ya ha dejado dirección',
   // El asunto va en una linea suelta, sin nada delante, para copiarlo de un tiron.
@@ -128,11 +131,12 @@ const POSTAL = {
   asuntoCliente: 'Tu valoración - vendercartasmagic.es'
 };
 
-// Correo de quien manda una lista de ManaBox y recibe ya una cifra.
+// Borrador para quien manda una lista de ManaBox. La cifra va en blanco hasta valorarla.
 const MANABOX = {
   saludo: (nombre) => `Hola ${soloNombre(nombre)},`,
   intro: 'Hemos valorado la lista que nos mandaste. Esta es nuestra oferta por el lote completo:',
   ofertaEtiqueta: 'Oferta por tu colección',
+  huecoOferta: HUECO_OFERTA,
   cartas: (total) => `${total} cartas`,
   queIncluyeTitulo: 'Qué incluye',
   queIncluye: [
@@ -159,37 +163,18 @@ const MANABOX = {
   },
   limite: (peso, medidas) =>
     `Ten en cuenta que el paquete no puede pasar de ${peso} ni de ${medidas}.`,
-  asunto: ({ nombre, donde, oferta, bajoMinimo, conDireccion }) =>
-    `Presupuesto para ${nombre}${donde}: ${oferta} EUR${bajoMinimo ? ' (bajo mínimo)' : ''}${conDireccion ? ' - con dirección' : ''}`,
+  asunto: ({ nombre, donde, cartas, conDireccion }) =>
+    `Lista para valorar: ${nombre}${donde}: ${cartas} cartas${conDireccion ? ' - con dirección' : ''}`,
   // El que se copia al reenviar. La cifra no va aqui: el cliente la lee en el cuerpo, y en el
   // asunto delataria la oferta antes de abrir el correo.
   asuntoCliente: 'Tu presupuesto - vendercartasmagic.es',
   notas: {
     enlace: 'Enlace:',
     origen: 'Lista:',
-    csv: 'CSV subido desde el formulario, con precios del día de Scryfall',
+    csv: 'CSV subido desde el formulario',
     mazo: 'Mazo:',
-    mercado: 'Mercado:',
-    sePaga: (porcentaje) => `se paga el ${porcentaje} %`,
-    foils: 'Foils:',
-    envio: 'Envío descontado:',
-    bajoMinimo: 'Por debajo del mínimo configurado',
-    desglose: 'Desglose por tramo:'
+    tamano: ({ cartas, distintas }) => `Tamaño: ${cartas} cartas, ${distintas} distintas`
   }
 };
 
-// Avisos internos de una lista demasiado larga para valorarla con el visitante esperando.
-// Ninguno de los dos se reenvia: el que va al cliente es el presupuesto de siempre.
-const LISTA_GRANDE = {
-  recibida: {
-    asunto: ({ nombre, donde, cartas }) => `Lista grande de ${nombre}${donde}: ${cartas} cartas, valorando`,
-    intro: 'Los precios se están consultando. El presupuesto llega en otro correo en unos minutos. Si no llega, la lista va adjunta para valorarla a mano.'
-  },
-  sinValorar: {
-    asunto: ({ nombre, donde, cartas }) => `Sin valorar: lista grande de ${nombre}${donde}, ${cartas} cartas`,
-    intro: 'La valoración automática ha fallado y no va a llegar ningún presupuesto. La lista va adjunta para valorarla a mano. El cliente ya tiene la confirmación y espera respuesta.'
-  },
-  tamano: ({ cartas, distintas }) => `Tamaño: ${cartas} cartas, ${distintas} distintas`
-};
-
-module.exports = { FIRMA, PASOS_REENVIO, NOTAS_INTERNAS, LIMITES_PAQUETE, PLAZO_ETIQUETA, APROVECHAR_CAJA, ETIQUETA, PEDIR_DIRECCION, POSTAL, MANABOX, LISTA_GRANDE };
+module.exports = { FIRMA, PASOS_REENVIO, NOTAS_INTERNAS, LIMITES_PAQUETE, PLAZO_ETIQUETA, APROVECHAR_CAJA, ETIQUETA, PEDIR_DIRECCION, POSTAL, MANABOX };

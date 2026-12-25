@@ -19,8 +19,8 @@ Dos vías de entrada, y en cada una la dirección es opcional:
 | **ManaBox** (`/presupuesto-manabox`) | Caso 3 | Caso 4 |
 
 La vía postal es la de quien quiere vender una colección entera y todavía no hay cifra
-que darle. La de ManaBox es la de quien manda una lista y recibe ya una oferta
-calculada.
+que darle. La de ManaBox es la de quien manda una lista, que se valora a
+mano en mtginvestor antes de contestar.
 
 ## Caso 1: postal sin dirección
 
@@ -53,30 +53,30 @@ no está.
 
 ## Caso 3: ManaBox sin dirección
 
-**Qué hace la aplicación.** Valida el enlace, descarga el mazo, calcula la oferta por
-tramos y compone el correo con dos adjuntos: las notas y el desglose en csv.
-Si el cliente sube un csv en vez de un enlace, su fichero va como tercer adjunto para
-cargarlo en mtginvestor, y se quita antes de reenviar.
+**Qué hace la aplicación.** Comprueba el enlace o el csv, cuenta las cartas y compone el
+correo con un solo adjunto: la lista en csv de ManaBox, para cargarla en mtginvestor. No
+calcula ninguna oferta. El mazo de un enlace no trae estado ni idioma, así que su csv sale
+en Near Mint e inglés.
 
-**Asunto que llega.** `Presupuesto para <nombre>: <oferta> EUR`
+**Asunto que llega.** `Lista para valorar: <nombre> (<localidad>): <total> cartas`
 
-**Cuerpo que sale.** Saludo, la cifra destacada con el total de cartas, qué incluye la
+**Cuerpo que sale.** Saludo, el hueco `[OFERTA]` para la cifra con el total de cartas, qué incluye la
 oferta, la advertencia de que el precio da por hecho inglés y Near Mint, los dos enlaces
 que explican por qué una carta baja, la petición de la dirección, los límites del
 paquete, el plazo de oferta y etiqueta, y la invitación a llenar la caja.
 
-**Acción siguiente.** Decidir si el desglose en csv va al cliente y reenviar. Después,
-esperar la dirección.
+**Acción siguiente.** Valorar la lista en mtginvestor, escribir la oferta en el hueco,
+quitar el csv de los adjuntos y reenviar. Después, esperar la dirección.
 
 ## Caso 4: ManaBox con dirección
 
-**Asunto que llega.** `Presupuesto para <nombre> (<localidad>): <oferta> EUR - con dirección`
+**Asunto que llega.** `Lista para valorar: <nombre> (<localidad>): <total> cartas - con dirección`
 
 **Cuerpo que sale.** Igual que el caso 3, pero con el bloque de la etiqueta en lugar de
 la petición de la dirección.
 
-**Acción siguiente.** Generar la etiqueta, decidir sobre el csv, adjuntar las dos cosas
-y reenviar. Es el único caso con dos adjuntos que decidir a la vez.
+**Acción siguiente.** Valorar la lista, escribir la oferta, generar la etiqueta, cambiar el
+csv por ella en los adjuntos y reenviar.
 
 ## Lo que cruza la rejilla
 
@@ -97,10 +97,8 @@ nada de los casos 2 y 4.
 
 ### Oferta por debajo del mínimo
 
-Afecta solo a los casos 3 y 4: en la vía postal no hay cifra todavía. Salta cuando la
-oferta calculada no llega a `OFERTA_MINIMA`. Se avisa en el asunto y en las notas.
-
-El cuerpo no cambia: la cifra sale destacada igual que en cualquier otro presupuesto.
+Afecta solo a los casos 3 y 4: en la vía postal no hay cifra todavía. Lo avisa mtginvestor
+al valorar la lista, no el correo.
 
 **Acción siguiente: sin decidir.** Hoy no hay procedimiento fijo. Lo que hay que tener
 en cuenta al decidirlo es que un envío por debajo del mínimo no se paga solo, y que el
@@ -117,7 +115,7 @@ escribir a mano.
 | Cuerpo de la vía de ManaBox | `apps/vender/lib/correo-manabox.js` |
 | Adjunto de notas y pasos del reenvío | `apps/vender/lib/notas.js` |
 | Lectura de la dirección | `apps/vender/lib/direccion.js` |
-| Cálculo de la oferta por tramos | `apps/vender/lib/presupuesto.js` |
+| Cálculo de la oferta por tramos | mtginvestor, y `apps/vender/lib/presupuesto.js` en la valoración interna |
 
 Los pasos concretos del reenvío no se repiten aquí a propósito: viajan dentro del
 adjunto de notas de cada correo y se adaptan al caso, así que se leen con el caso

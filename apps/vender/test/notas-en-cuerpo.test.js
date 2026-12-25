@@ -18,7 +18,7 @@ const mazo = (extra = {}) => componerCorreoMazo({
     idMazo: 'AZ7', mensaje: 'algunas jugadas', ...extra
   },
   mazo: { nombre: 'Venta', formato: 'Commander' },
-  cartas: [{ nombre: 'Ancient Tomb', cantidad: 1, esFoil: true, set: 'ZNE', rareza: 'Mythic', precio: 365.28 }]
+  cartas: [{ nombre: 'Ancient Tomb', cantidad: 1, esFoil: true, set: 'ZNE', rareza: 'Mythic', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 365.28 }]
 });
 
 // Las notas van arriba del todo y terminan en una linea que marca hasta donde se borra.
@@ -65,7 +65,7 @@ test('solo se recuerda adjuntar la etiqueta cuando hay direccion para generarla'
 });
 
 test('solo en ManaBox se avisa del csv, que es el unico correo que lo lleva', () => {
-  assert.match(notasDe(mazo()).content, /desglose-Pepe\.csv/);
+  assert.match(notasDe(mazo()).content, /Quita .*manabox-Pepe\.csv/);
   assert.doesNotMatch(notasDe(postal()).content, /\.csv/);
 });
 
@@ -88,9 +88,9 @@ test('lo que queda debajo del cierre de las notas no lleva nada interno', () => 
 });
 
 // Un nombre con tilde salia partido: la NFD separa la tilde y luego se colaba de guion.
-test('las tildes del nombre no parten el nombre del desglose', () => {
-  const [desglose] = mazo({ nombre: 'Daniel Rodríguez' }).attachments;
-  assert.equal(desglose.filename, 'desglose-Daniel-Rodriguez.csv');
+test('las tildes del nombre no parten el nombre del adjunto', () => {
+  const [lista] = mazo({ nombre: 'Daniel Rodríguez' }).attachments;
+  assert.equal(lista.filename, 'manabox-Daniel-Rodriguez.csv');
 });
 
 // El mensaje lo escribe el cliente: en el html no puede colarse como etiqueta.
@@ -116,7 +116,7 @@ test('las notas del formulario postal llevan todos los datos suministrados', () 
   assert.match(content, /varios mazos de Commander/);
 });
 
-test('las notas de ManaBox llevan todos los datos del formulario y del presupuesto', () => {
+test('las notas de ManaBox llevan todos los datos del formulario y de la lista', () => {
   const { content } = notasDe(mazo({ direccion }));
   assert.match(content, /Pepe/);
   assert.match(content, /pepe@correo\.com/);
@@ -124,7 +124,7 @@ test('las notas de ManaBox llevan todos los datos del formulario y del presupues
   assert.match(content, /Godella/);
   assert.match(content, /algunas jugadas/);
   assert.match(content, /Venta/, 'el nombre del mazo tambien es un dato');
-  assert.match(content, /365,28|Mercado/, 'la valoracion que sustenta la oferta');
+  assert.match(content, /1 cartas, 1 distintas/);
 });
 
 test('una direccion con otro codigo postal se marca en las notas', () => {
@@ -143,8 +143,6 @@ test('sin mensaje del cliente las notas lo dicen en vez de dejar un hueco', () =
   assert.match(notasDe(postal({ mensaje: '' })).content, /\(nada\)/);
 });
 
-test('el desglose csv de ManaBox sigue viajando como adjunto', () => {
-  const { attachments } = mazo();
-  assert.equal(attachments.length, 1);
-  assert.ok(attachments.some(({ filename }) => filename.endsWith('.csv')));
+test('la lista es el unico adjunto del correo de ManaBox', () => {
+  assert.deepEqual(mazo().attachments.map(({ filename }) => filename), ['manabox-Pepe.csv']);
 });

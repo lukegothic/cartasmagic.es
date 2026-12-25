@@ -5,8 +5,7 @@
 <textarea id="csv" name="csv" hidden></textarea>
 <p class="atajo-nota" id="csv-estado" aria-live="polite"><%= textos.MANABOX.csv.nota %></p>
 <script>
-// Leer el fichero es lo unico que hace el navegador: el csv se valida, se valora y se le
-// ponen precios en el servidor. Con el fichero elegido el enlace deja de ser obligatorio.
+// Leer el fichero es lo unico que hace el navegador: el csv se valida en el servidor. Con el fichero elegido el enlace deja de ser obligatorio.
 (function () {
     var fichero = document.getElementById('fichero-csv');
     var csv = document.getElementById('csv');

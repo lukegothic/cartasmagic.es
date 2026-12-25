@@ -42,7 +42,7 @@ test('una direccion dudosa se marca en las notas', () => {
 
 test('la via de ManaBox se comporta igual', () => {
   const lead = { nombre: 'Pepe', email: 'pepe@correo.com', codigoPostal: { codigo: '46110', localidad: 'Godella' }, url: 'https://manabox.app/decks/AZ7', idMazo: 'AZ7', mensaje: '' };
-  const cartas = [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }];
+  const cartas = [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 100 }];
   const sin = componerCorreoMazo({ lead, mazo: { nombre: 'M', formato: 'Commander' }, cartas });
   const con = componerCorreoMazo({ lead: { ...lead, direccion }, mazo: { nombre: 'M', formato: 'Commander' }, cartas });
 
@@ -54,7 +54,7 @@ test('la via de ManaBox se comporta igual', () => {
 
 test('con direccion no se pide la direccion por ningun lado, en ninguna de las dos vias', () => {
   const lead = { nombre: 'P', email: 'p@x.es', codigoPostal: { codigo: '46110', localidad: 'Godella' }, url: 'https://manabox.app/decks/A', idMazo: 'A', mensaje: '', direccion };
-  const mb = componerCorreoMazo({ lead, mazo: { nombre: 'M', formato: 'C' }, cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }] });
+  const mb = componerCorreoMazo({ lead, mazo: { nombre: 'M', formato: 'C' }, cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 100 }] });
 
   [mb, postal({ direccion })].forEach(({ html, text }) => {
     assert.doesNotMatch(html, /necesito una direcci[oó]n de remitente/i);
@@ -62,13 +62,13 @@ test('con direccion no se pide la direccion por ningun lado, en ninguna de las d
   });
 });
 
-// El asunto de ManaBox ya lleva la oferta, que es lo que decide; la localidad ahorra abrir
+// La localidad en el asunto ahorra abrir
 // el correo para saber si la etiqueta se puede generar ya.
 test('el asunto de ManaBox lleva la localidad aunque no haya direccion', () => {
   const lead = { nombre: 'Ana', email: 'a@x.es', codigoPostal: { codigo: '46110', localidad: 'Godella' }, url: 'https://manabox.app/decks/A', idMazo: 'A', mensaje: '' };
   const { subject } = componerCorreoMazo({
     lead, mazo: { nombre: 'M', formato: 'C' },
-    cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }]
+    cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 100 }]
   });
   assert.match(subject, /Godella/);
 });
@@ -77,7 +77,7 @@ test('las notas de ManaBox llevan el codigo postal', () => {
   const lead = { nombre: 'Ana', email: 'a@x.es', codigoPostal: { codigo: '46110', localidad: null }, url: 'https://manabox.app/decks/A', idMazo: 'A', mensaje: '' };
   const correo = componerCorreoMazo({
     lead, mazo: { nombre: 'M', formato: 'C' },
-    cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', precio: 100 }]
+    cartas: [{ nombre: 'x', cantidad: 1, esFoil: false, set: 's', rareza: 'r', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 100 }]
   });
   assert.match(notasDe(correo), /C[oó]digo postal: 46110\n/);
 });

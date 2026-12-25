@@ -98,7 +98,7 @@ const stubModule = (relativePath, exports) => {
 const arrancar = async ({ enviarEvento }) => {
   stubModule('../lib/mailer', { enviarAviso: async () => {} });
   stubModule('../lib/manabox-fetch', {
-    descargarMazo: async () => ({ nombre: 'Mazo', cartas: [{ nombre: 'Isla', cantidad: 600, precio: 0 }] })
+    descargarMazo: async () => ({ nombre: 'Mazo', cartas: [{ nombre: 'Isla', cantidad: 600, esFoil: false, set: 'S', rareza: 'Common', codigoSet: 'S', numero: '1', manaboxId: 1, scryfallId: 'x', precio: 0 }] })
   });
   stubModule('../lib/ga4-servidor', { enviarEventoGa4: enviarEvento });
 
