@@ -96,3 +96,10 @@ test('un lead de mazo rechazado devuelve los valores ya limpios', () => {
   assert.strictEqual(valores.url, 'no-es-un-enlace');
   assert.strictEqual(valores.codigoPostal, '28001');
 });
+
+test('validarLead no acepta como volumen lo que hereda cualquier objeto', () => {
+  ['constructor', '__proto__', 'toString'].forEach((volumen) => {
+    const { error } = validarLead({ nombre: 'Ana', email: 'ana@correo.com', codigoPostal: '28001', volumen });
+    assert.equal(error, 'OPCION_NO_VALIDA', volumen);
+  });
+});

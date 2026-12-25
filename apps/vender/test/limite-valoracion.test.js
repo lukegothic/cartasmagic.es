@@ -71,3 +71,12 @@ test('el limite no alcanza a otra persona que envia a la vez', async (t) => {
   const otra = await enviarValoracion(puerto, 'segunda@correo.com');
   assert.notEqual(otra.status, 429);
 });
+
+test('escribir el mismo correo en mayusculas no se salta el limite', async (t) => {
+  const { puerto, cerrar } = await arrancar();
+  t.after(cerrar);
+
+  for (let i = 0; i < 5; i += 1) await enviarValoracion(puerto, 'ivan@correo.com');
+
+  assert.equal((await enviarValoracion(puerto, 'IVAN@correo.com')).status, 429);
+});

@@ -28,6 +28,12 @@
     <script>
         // La confirmacion y el error se pintan con la pagina arriba, pero el foco se queda en
         // el body: quien navega con teclado o con lector de pantalla no se entera de la respuesta.
-        document.querySelector('.form-feedback').focus();
+        // El aviso de cookies tapa la parte de abajo, y en un movil el mensaje caia justo ahi:
+        // se lleva arriba del todo. Hasta que no esta la pagina entera no hay adonde bajar.
+        document.addEventListener('DOMContentLoaded', function () {
+            var aviso = document.querySelector('.form-feedback');
+            aviso.focus({ preventScroll: true });
+            aviso.scrollIntoView({ block: 'start' });
+        });
     </script>
 <% } %>

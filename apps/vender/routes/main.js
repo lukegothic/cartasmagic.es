@@ -117,7 +117,7 @@ module.exports = (app) => {
 
     // El bloqueo del navegador no cubre a quien manda el POST con curl o con dos pestanas,
     // y cada repeticion es un correo mas.
-    if (!permitirValoracion(`correo:${lead.email}`)) {
+    if (!permitirValoracion(`correo:${lead.email.toLowerCase()}`)) {
       return vistaValoracion(res.status(429), { errorCode: 'DEMASIADOS_INTENTOS', valores });
     }
 
@@ -167,7 +167,7 @@ module.exports = (app) => {
     // compartida, muchos visitantes distintos llegan con la misma ip, y un limite por ip
     // bloquearía a gente que no ha hecho nada. Repetir el mismo mazo si es abuso.
     // El csv no tiene id de mazo, asi que se limita por correo, como la valoracion.
-    if (!permitirPresupuesto(lead.csv ? `csv:${lead.email}` : `mazo:${lead.idMazo}`)) {
+    if (!permitirPresupuesto(lead.csv ? `csv:${lead.email.toLowerCase()}` : `mazo:${lead.idMazo}`)) {
       return vistaManabox(res.status(429), { errorCode: 'DEMASIADOS_INTENTOS', valores });
     }
 
@@ -196,6 +196,12 @@ module.exports = (app) => {
   });
 
   mountConfirmation(app, '/presupuesto-manabox', vistaManabox);
+
+  // El cuerpo que pasa del tope no llega a leerse, asi que no hay valores que repintar.
+  app.use('/presupuesto-manabox', (err, req, res, next) => {
+    if (err.type !== 'entity.too.large') return next(err);
+    vistaManabox(res.status(413), { errorCode: 'CSV_DEMASIADO_GRANDE' });
+  });
 
   // Los pasos de los formularios para quien no ha aceptado las cookies (#20). Un bot se
   // contesta igual que un paso valido para no darle pistas de que se le descarta. GA4 va

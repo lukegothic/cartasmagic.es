@@ -809,6 +809,7 @@ ol.plain-list li::before {
     border: 1px solid var(--mtg-primary);
     background: rgba(245, 144, 30, 0.08);
     margin-bottom: 1.5rem;
+    scroll-margin-top: 0.75rem;
 }
 
 /* El enlace de vuelta al hub: sin el, el enlazado entre los dos dominios solo va en

@@ -43,7 +43,7 @@ const validarLead = (body) => {
   if (!nombre) return { error: 'CAMPOS_OBLIGATORIOS', valores };
   if (!EMAIL_VALIDO.test(email)) return { error: 'EMAIL_NO_VALIDO', valores };
   if (campoCodigoPostal.error) return { error: campoCodigoPostal.error, valores };
-  if (!VOLUMENES[volumen]) return { error: 'OPCION_NO_VALIDA', valores };
+  if (!Object.hasOwn(VOLUMENES, volumen)) return { error: 'OPCION_NO_VALIDA', valores };
 
   const { codigoPostal } = campoCodigoPostal;
   const direccion = leerDireccion(body, codigoPostal);

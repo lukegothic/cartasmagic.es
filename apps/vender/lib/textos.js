@@ -505,6 +505,7 @@ const ERRORES = {
   MAZO_VACIO: 'Ese mazo no tiene cartas',
   CSV_NO_VALIDO: 'El fichero no es un CSV de ManaBox. Tiene que llevar las columnas Scryfall ID y Quantity',
   CSV_VACIO: 'El fichero no tiene cartas',
+  CSV_DEMASIADO_GRANDE: 'El fichero es demasiado grande. Escribe a contacto@cartasmagic.es y lo valoramos a mano',
   DEMASIADOS_INTENTOS: 'Se han recibido varios envíos seguidos. Conviene esperar un rato antes de volver a probar',
   ENVIO_FALLIDO: 'No se ha podido enviar. Prueba otra vez o escribe a contacto@cartasmagic.es'
 };

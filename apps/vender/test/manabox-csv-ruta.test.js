@@ -167,3 +167,28 @@ test('la confirmacion dice que la lista ha llegado y que el presupuesto viene de
   assert.match(html, /Hemos recibido tu colección/);
   assert.match(html, /en breve/);
 });
+
+test('el mismo correo en mayusculas tampoco se salta el limite con un csv', async (t) => {
+  const { puerto, cerrar } = await arrancar();
+  t.after(cerrar);
+
+  const csv = [CABECERA, fila(1)].join('\r\n');
+  for (let i = 0; i < 5; i += 1) await enviar(puerto, csv);
+
+  assert.equal((await enviar(puerto, csv, { email: 'IVAN@correo.com' })).status, 429);
+});
+
+// El navegador ya frena el fichero antes, pero sin javascript o con un csv que crece mucho al
+// codificarlo llega aqui, y la pagina de error general no decia que hacer.
+test('un envio que pasa del tope del formulario explica como mandar la lista', async (t) => {
+  const { puerto, correos, cerrar } = await arrancar();
+  t.after(cerrar);
+
+  const respuesta = await enviar(puerto, 'a'.repeat(3 * 1024 * 1024 + 1));
+  const html = await respuesta.text();
+
+  assert.equal(respuesta.status, 413);
+  assert.match(html, /demasiado grande\. Escribe a contacto@cartasmagic\.es/);
+  assert.match(html, /class="lead-form"/);
+  assert.equal(correos.length, 0);
+});
