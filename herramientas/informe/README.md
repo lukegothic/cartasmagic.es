@@ -212,32 +212,6 @@ resuelta ninguna acción que falte en él.
 
 Si `INFORME_EMAIL_TO` no está, se usa `EMAIL_TO`, que es el mismo que ya usa vender.
 
-### Leads sin respuesta
-
-El informe lee el buzon de negocio por IMAP y lista los leads que llevan mas de 48 horas
-sin contestar. Si hay alguno, el correo sale aunque Search Console no traiga nada, y el
-asunto lleva cuantos son. Hacen falta dos variables más en el fichero de entorno:
-
-```sh
-ssh vps
-D=$(docker ps --filter name=dokploy --format "{{.Names}}" | grep -vE "postgres|redis" | head -1)
-docker exec -i $D sh -c 'cat >> /etc/dokploy/informe/entorno' <<'FIN'
-IMAP_USER=
-IMAP_PASS=
-FIN
-```
-
-`IMAP_USER` es la cuenta de Gmail que recibe los avisos de la web, y `IMAP_PASS` la misma
-clave de aplicación que ya usa vender en `SMTP_PASS`. Sin ellas el informe sigue igual y
-solo avisa en el log. Si el buzon no se puede leer, la sección sale con el error en lugar
-de callarse.
-
-Cuenta como lead el aviso de cada formulario y cualquier correo que llegue a
-`valoracion@` o `contacto@` (se cambian con `LEADS_DIRECCIONES_WEB`, separadas por comas).
-Queda contestado en cuanto sale un correo a esa persona desde cualquier dirección propia.
-Si escribe desde dos cuentas con el mismo nombre completo, contestar a una vale para las dos.
-Archivar el hilo lo quita de la lista: es la forma de descartar un lead sin contestarlo.
-
 ## El adjunto del correo
 
 Cada correo lleva un `informe-<fecha>.md` adjunto. Es el fichero que se le pasa a un
@@ -246,8 +220,6 @@ que no hay que ir a buscar nada.
 
 Secciones, por orden de utilidad:
 
-0. **Leads sin respuesta.** Solo sale si hay alguno de mas de 48 horas, lo primero de
-   todo. No es analitica: es dinero que se enfria.
 1. **Alarmas de medicion.** Solo sale si hay alguna, antes de las acciones. Dice que la
    analitica esta mal, no que haya una pagina que cambiar.
 2. **Acciones.** Que tocar, por que, en que fichero y en que linea.

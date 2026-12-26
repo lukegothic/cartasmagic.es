@@ -8,30 +8,8 @@ const { leer, guardar } = require('./lib/estado');
 const { ultimoCambioGit } = require('./lib/git');
 const { enviar } = require('./lib/correo');
 const { componerMarkdown } = require('./lib/markdown');
-const { configuracionBuzon, leerMensajes } = require('./lib/buzon');
-const { leadsSinRespuesta, seccionSinRespuesta, resumenSinRespuesta } = require('./lib/leads-sin-respuesta');
-const { seccion } = require('./lib/formato');
 
 const VENTANA_KEYWORDS = 90;
-
-// Devuelve la seccion de leads sin respuesta, o null si no hay ninguno. Un buzon que no se
-// puede leer sale como aviso en esa misma seccion y no se calla: un schedule puede morir
-// en silencio, y un aviso de leads que deja de llegar sin decir nada es peor que ninguno.
-const revisarLeadsSinRespuesta = async (ahora) => {
-  const config = configuracionBuzon();
-  if (!config) {
-    console.warn('Sin IMAP_USER e IMAP_PASS: no se revisan los leads sin respuesta.');
-    return { seccion: null, total: 0 };
-  }
-
-  try {
-    const mensajes = await leerMensajes(config);
-    const pendientes = leadsSinRespuesta({ mensajes, propias: config.propias, deLaWeb: config.deLaWeb, ahora });
-    return { seccion: seccionSinRespuesta(pendientes), total: pendientes.length };
-  } catch ({ message }) {
-    return { seccion: `${seccion('Leads sin respuesta')}\n\n  No se pudo leer el buzon: ${message}`, total: 0 };
-  }
-};
 
 const principal = async () => {
   const auth = await cliente();
@@ -48,7 +26,6 @@ const principal = async () => {
 
   const estado = leer();
   const hoy = new Date();
-  const sinRespuesta = await revisarLeadsSinRespuesta(hoy);
 
   // La decision no pide nada a GSC: se le dice que cifras de despues de cambio necesita y
   // se le pasan ya traidas.
@@ -78,8 +55,7 @@ const principal = async () => {
     consultasPostCambio: await consultasPostCambio(auth, cambios, ventana)
   });
 
-  // Un lead esperando manda el correo aunque Search Console no traiga nada nuevo.
-  if (!debeEnviar && !sinRespuesta.seccion) {
+  if (!debeEnviar) {
     console.log(
       `Sin cambios visibles: ${resumen.acciones} acciones, ${resumen.descartes} descartes, ` +
         `${resumen.vigilancia} en vigilancia. No se envia correo.`
@@ -116,13 +92,11 @@ const principal = async () => {
     porDominio,
     llms: leerLlms(),
     alarmas,
-    embudo: conEmbudo ? bloquesEmbudo.join('\n') : null,
-    sinRespuesta: sinRespuesta.seccion
+    embudo: conEmbudo ? bloquesEmbudo.join('\n') : null
   });
 
   await enviar({
-    // El numero va en el asunto para verlo en el movil sin abrir el adjunto.
-    asunto: `Informe analitica ${ventana.hasta}${sinRespuesta.total ? ` - ${resumenSinRespuesta(sinRespuesta.total)}` : ''}`,
+    asunto: `Informe analitica ${ventana.hasta}`,
     texto: `Informe de analitica del ${ventana.hasta}.`,
     adjuntos: [{ nombre: `informe-${ventana.hasta}.md`, contenido: markdown }]
   });

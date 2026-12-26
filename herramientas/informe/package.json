@@ -14,7 +14,6 @@
   "type": "commonjs",
   "dependencies": {
     "google-auth-library": "^11.0.2",
-    "imapflow": "^2.15.0",
     "nodemailer": "^10.6.7"
   }
 }
